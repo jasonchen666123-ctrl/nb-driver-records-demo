@@ -3172,18 +3172,18 @@ function taxCard(){return `<div class="card"><div class="row" style="justify-con
 
 /* ===== Payroll Register 现代版（打印 / 另存 PDF） ===== */
 function exportRegisterPDF(){const run=S.runs.find(x=>x.id===S.selRun);const R=reconcile(run);const P=S.payer;
-  const en=(()=>{try{return localStorage.getItem('nb_lang')==='en'}catch(e){return false}})();const L=(z,e)=>en?e:z;
+  const en=true;const L=(z,e)=>e;
   const m=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const rows=R.rows;const T={};['fees','ded','gst','net'].forEach(k=>T[k]=Math.round(rows.reduce((a,r)=>a+r[k],0)*100)/100);
   const groups={};rows.forEach(r=>{const g=r.d.site||r.d.city||'—';(groups[g]=groups[g]||[]).push(r)});
   const gl=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));const mx=Math.max(...gl.map(([,v])=>v.reduce((a,r)=>a+r.net,0)),1);
   const bars=gl.map(([g,v])=>{const t=v.reduce((a,r)=>a+r.net,0);return `<div class="bar"><span>${h(g)}</span><div class="track"><div class="fill" style="width:${(t/mx*100).toFixed(1)}%"></div></div><b class="num">${m(Math.round(t*100)/100)}</b></div>`}).join('');
   let body='';gl.forEach(([g,v])=>{const st={};['fees','ded','gst','net'].forEach(k=>st[k]=Math.round(v.reduce((a,r)=>a+r[k],0)*100)/100);
-    body+=`<tr class="grp"><td colspan="4"><i></i>${h(g)} · ${h(v[0].d.prov||'')} <span>${v.length} ${L('人','drivers')}</span></td><td class="num">${m(st.fees)}</td><td class="num">${st.ded?m(st.ded):'—'}</td><td class="num">${st.gst?m(st.gst):'—'}</td><td class="num">${m(st.net)}</td></tr>`;
+    body+=`<tr class="grp"><td colspan="4"><i></i>${h(g)} · ${h(v[0].d.prov||'')} <span>${v.length} ${v.length===1?'driver':'drivers'}</span></td><td class="num">${m(st.fees)}</td><td class="num">${st.ded?m(st.ded):'—'}</td><td class="num">${st.gst?m(st.gst):'—'}</td><td class="num">${m(st.net)}</td></tr>`;
     body+=v.map(r=>`<tr><td class="mono">${r.id}</td><td colspan="2"><b>${h(r.d.last)}, ${h(r.d.first)}</b>${r.net>0&&r.bankOk?'':` <span class="flag">${L('本期不打款','not paid')}</span>`}</td><td class="mono dim">${r.d.inst}-${r.d.transit}-***${String(r.d.acct||'').slice(-3)}</td><td class="num">${m(r.fees)}</td><td class="num ${r.ded?'neg':'dim'}">${r.ded?m(r.ded):'—'}</td><td class="num ${r.gst?'':'dim'}">${r.gst?m(r.gst):'—'}</td><td class="num strong">${m(r.net)}</td></tr>`).join('')});
   const sig=[L('制表 Prepared by','Prepared by'),L('复核 Reviewed by','Reviewed by'),L('审批 Approved by','Approved by')].map(s=>`<div class="sig"><div class="sl"></div><div class="st">${s}</div><div class="sd">${L('日期 Date：','Date:')}</div></div>`).join('');
   const tax=S.payer.taxMode==='ontop'?L('已注册司机按省税率另付 GST/HST','GST/HST added at provincial rates for registered drivers'):L('GST/HST 0%（零税率，联运；司机使用自有车辆）','GST/HST 0% (zero-rated, interlining; drivers use own vehicles)');
-  const now=new Date().toLocaleString(en?'en-CA':'zh-CN');
+  const now=new Date().toLocaleString('en-CA');
   const doc=`<!DOCTYPE html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><title>NB_Payroll_Register_${run.id}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -3214,12 +3214,12 @@ td{padding:4.5px 6px;border-bottom:1px solid #eef1f5}.grp td{background:#f3f6fa;
 .note{color:#98a1b0;font-size:7.5pt;margin-top:14px}
 </style></head><body>
 <div class="hero"><div class="hrow"><img src="${LOGO}"><div><span class="chip">${run.id}</span><span class="chip">${L('付款日','Pay date')} ${run.payDate}</span></div></div>
-<h1>Payroll Register</h1><div class="sub">${L('司机结算登记表','Driver payroll register')} · ${h(nbName(run.name))} · ${h(P.name)}</div></div>
+<h1>Payroll Register</h1><div class="sub">Driver payroll register · ${h(nbName(run.name))} · ${h(P.name)} · Gross ${m(T.fees)} → Net ${m(T.net)}</div></div>
 <div class="wrap">
-<div class="kpis"><div><span>${L('司机人数','Drivers')}</span><b>${rows.length}</b></div><div><span>${L('服务费合计','Service fees')}</span><b>${m(T.fees)}</b></div><div><span>${L('扣款 / GST/HST','Deductions / GST/HST')}</span><b style="font-size:13pt">${m(T.ded)} / ${m(T.gst)}</b></div><div class="g"><span>${L('实付合计','Net pay')}</span><b>${m(T.net)}</b></div></div>
-<div class="two"><div class="panel"><h3>${L('各站点实付','Net pay by site')}</h3>${bars}<div class="ok"><i>${R.match?'✓':'!'}</i><span>${R.match?L('已与银行文件核对一致：','Reconciled with bank file: ')+R.payable.length+L(' 笔 · ',' payments · ')+m(R.regTotal):L('与银行文件不一致，请勿支付','Does not match bank file. Do not pay.')}</span></div></div>
+<div class="kpis"><div><span>${L('司机人数','Drivers')}</span><b>${rows.length}</b></div><div><span>${L('服务费合计','Gross pay')}</span><b>${m(T.fees)}</b></div><div><span>${L('扣款 / GST/HST','Deductions / GST/HST')}</span><b style="font-size:13pt">${m(T.ded)} / ${m(T.gst)}</b></div><div class="g"><span>${L('实付合计','Net pay')}</span><b>${m(T.net)}</b></div></div>
+<div class="two"><div class="panel"><h3>${L('各站点实付','Net pay by site')}</h3>${bars}<div class="ok"><i>${R.match?'✓':'!'}</i><span>${R.match?'Reconciled with bank file: '+R.payable.length+' payments · net '+m(R.regTotal):L('与银行文件不一致，请勿支付','Does not match bank file. Do not pay.')}</span></div></div>
 <div class="panel"><h3>${L('生成信息','Details')}</h3><div style="line-height:1.8">${h(P.name)}<br><span class="dim">${h(P.addr||'')}${P.city?', '+h(P.city):''} ${h(P.prov||'')} ${h(P.postal||'')}</span><br>${L('生成：','Generated: ')}${now}<br>${tax}<br><span class="dim">NB_EFT_${run.id}_CPA005.txt</span></div></div></div>
-<div class="panel" style="padding:4px 10px 10px;margin-top:14px"><table><thead><tr><th>${L('司机编号','Driver ID')}</th><th colspan="2">${L('法定姓名 Legal name','Legal name')}</th><th>${L('银行账户','Bank account')}</th><th class="num">${L('服务费','Fees')}</th><th class="num">${L('扣款','Deductions')}</th><th class="num">GST/HST</th><th class="num">${L('实付','Net pay')}</th></tr></thead>
+<div class="panel" style="padding:4px 10px 10px;margin-top:14px"><table><thead><tr><th>${L('司机编号','Driver ID')}</th><th colspan="2">${L('法定姓名 Legal name','Legal name')}</th><th>${L('银行账户','Bank account')}</th><th class="num">${L('服务费','Gross pay')}</th><th class="num">${L('扣款','Deductions')}</th><th class="num">GST/HST</th><th class="num">${L('实付','Net pay')}</th></tr></thead>
 <tbody>${body}<tr class="tot"><td colspan="4">${L('合计','Total')} · ${rows.length} ${L('人','drivers')}</td><td class="num">${m(T.fees)}</td><td class="num">${m(T.ded)}</td><td class="num">${m(T.gst)}</td><td class="num">${m(T.net)}</td></tr></tbody></table></div>
 <div class="sigs">${sig}</div>
 <div class="note">${L('本表含个人财务信息，仅限授权人员查阅。银行账号仅显示末 3 位。T4A box 048 按服务费（不含 GST/HST）计。','Contains personal financial information; authorized staff only. Bank accounts show last 3 digits. T4A box 048 uses service fees excluding GST/HST.')}</div>
@@ -3227,19 +3227,20 @@ td{padding:4.5px 6px;border-bottom:1px solid #eef1f5}.grp td{background:#f3f6fa;
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){const w=window.open('','_blank');if(w){w.document.write(doc);w.document.close()}}setTimeout(()=>f.remove(),60000)},700)};
   f.srcdoc=doc;toast(L('已打开打印窗口，选择“另存为 PDF”即可','Print dialog opened. Choose "Save as PDF".'))}
-function nbName(n){try{return window.nbTr?window.nbTr(n):n}catch(e){return n}}
+const NB_EN_NOTES={'含高峰补贴':'Incl. peak bonus','扫描枪租金扣款':'Scanner rental deduction'};
+function nbName(n){n=String(n||'');const m=n.match(/^第\s*(\d+)\s*期结算$/);if(m)return 'Pay run #'+m[1];if(NB_EN_NOTES[n])return NB_EN_NOTES[n];try{return window.nbTr?window.nbTr(n):n}catch(e){return n}}
 
 /* ===== Payroll Register 现代版 Excel ===== */
 function loadExcelJS(cb){if(window.ExcelJS)return cb();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=cb;s.onerror=()=>toast('Excel 组件加载失败，请联网后再试');document.head.appendChild(s)}
 function exportRegisterX(){loadExcelJS(buildRegisterX)}
 async function buildRegisterX(){const run=S.runs.find(x=>x.id===S.selRun);const R=reconcile(run);const P=S.payer;
-  const en=(()=>{try{return localStorage.getItem('nb_lang')==='en'}catch(e){return false}})();const L=(z,e)=>en?e:z;
+  const en=true;const L=(z,e)=>e;
   const BLUE='FF2F4F93',BLUE2='FF3D67AD',GREEN='FF3B8A3E',GREEN2='FF6AA65A',INK='FF121D33',MUTED='FF566279',LINE='FFE6ECF3',SOFT='FFF3F6FA',GRP='FFE6ECF7',RED='FFC2410C';
   const MONEY='"$"#,##0.00;[Red]-"$"#,##0.00;"—"';
   const wb=new ExcelJS.Workbook();wb.creator=P.name;wb.created=new Date();
   const ws=wb.addWorksheet('Register',{views:[{state:'frozen',ySplit:13,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:1,margins:{left:.4,right:.4,top:.5,bottom:.6,header:.2,footer:.3}},
     headerFooter:{oddFooter:'&L&8NB Payroll Register · '+run.id+' · CONFIDENTIAL&R&8Page &P / &N'}});
-  const cols=[[L('司机编号','Driver ID'),12],[L('法定姓名','Legal name'),26],[L('站点','Site'),14],[L('省','Prov'),6],[L('服务费','Fees'),14],[L('扣款','Deductions'),13],[L('小计','Subtotal'),14],['GST/HST',12],[L('实付','Net pay'),15],[L('银行账户','Bank account'),20],[L('本期打款','Paid this run'),12]];
+  const cols=[[L('司机编号','Driver ID'),12],[L('法定姓名','Legal name'),26],[L('站点','Site'),14],[L('省','Prov'),6],[L('服务费','Gross pay'),15],[L('扣款','Deductions'),13],['GST/HST',12],[L('实付','Net pay'),15],[L('银行账户','Bank account'),20],[L('本期打款','Paid this run'),12]];
   ws.columns=cols.map(([,w])=>({width:w}));const NC=cols.length,last=String.fromCharCode(64+NC);
   const fill=(c,argb)=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb}};
   const band=(r,argb,h)=>{for(let i=1;i<=NC;i++)fill(ws.getRow(r).getCell(i),argb);if(h)ws.getRow(r).height=h};
@@ -3253,36 +3254,36 @@ async function buildRegisterX(){const run=S.runs.find(x=>x.id===S.selRun);const 
   // 信息行
   const rows=R.rows;const T={};['fees','ded','sub','gst','net'].forEach(k=>T[k]=Math.round(rows.reduce((a,r)=>a+r[k],0)*100)/100);
   const tax=S.payer.taxMode==='ontop'?L('已注册司机按省税率另付 GST/HST','GST/HST added at provincial rates for registered drivers'):L('GST/HST 0%（零税率，联运；司机使用自有车辆）','GST/HST 0% (zero-rated, interlining; drivers use own vehicles)');
-  [[L('生成时间','Generated'),new Date().toLocaleString(en?'en-CA':'zh-CN')],['GST/HST',tax]].forEach(([k,v],i)=>{const r=6+i;ws.getCell('A'+r).value=k;ws.getCell('A'+r).font={size:9,color:{argb:MUTED}};ws.mergeCells(`B${r}:${last}${r}`);ws.getCell('B'+r).value=v;ws.getCell('B'+r).font={size:10,bold:true,color:{argb:INK}}});
+  [['Generated',new Date().toLocaleString('en-CA')],['GST/HST',tax],['Gross → Net','Gross pay $'+T.fees.toFixed(2)+'  +  deductions '+(T.ded<0?'-$'+Math.abs(T.ded).toFixed(2):'$0.00')+'  +  GST/HST $'+T.gst.toFixed(2)+'  =  Net pay $'+T.net.toFixed(2)]].forEach(([k,v],i)=>{const r=6+i;ws.getCell('A'+r).value=k;ws.getCell('A'+r).font={size:9,color:{argb:MUTED}};ws.mergeCells(`B${r}:${last}${r}`);ws.getCell('B'+r).value=v;ws.getCell('B'+r).font={size:10,bold:true,color:{argb:INK}}});
   // 汇总卡片（第 9-10 行）
-  const kp=[['A','B',L('司机人数','Drivers'),rows.length,'0'],['C','E',L('服务费合计','Service fees'),T.fees,MONEY],['F','H',L('扣款 / GST/HST','Deductions / GST/HST'),(T.ded?'-$'+Math.abs(T.ded).toFixed(2):'$0.00')+' / $'+T.gst.toFixed(2),null],['I','K',L('实付合计','Net pay'),T.net,MONEY]];
+  const kp=[['A','B',L('司机人数','Drivers'),rows.length,'0'],['C','D',L('服务费合计','Gross pay'),T.fees,MONEY],['E','G',L('扣款 / GST/HST','Deductions / GST/HST'),(T.ded?'-$'+Math.abs(T.ded).toFixed(2):'$0.00')+' / $'+T.gst.toFixed(2),null],['H','J',L('实付合计','Net pay'),T.net,MONEY]];
   ws.getRow(9).height=16;ws.getRow(10).height=28;
   kp.forEach(([a,b,lab,val,fmt],i)=>{ws.mergeCells(`${a}9:${b}9`);ws.mergeCells(`${a}10:${b}10`);const l=ws.getCell(a+'9'),v=ws.getCell(a+'10');
     l.value=lab.toUpperCase();l.font={size:8,color:{argb:MUTED}};v.value=val;if(fmt)v.numFmt=fmt;v.font={name:'Arial Black',size:15,color:{argb:i===3?GREEN:INK}};v.alignment={horizontal:'left',vertical:'middle'};
     for(const c of [a+'9',a+'10'])fill(ws.getCell(c),i===3?'FFEEF7EC':SOFT);
     const lt=ws.getCell(a+'9'),lb=ws.getCell(a+'10');lt.border={left:{style:'thick',color:{argb:i===3?GREEN:BLUE}}};lb.border={left:{style:'thick',color:{argb:i===3?GREEN:BLUE}}}});
   // 核对行
-  ws.mergeCells(`A11:${last}11`);const rc=ws.getCell('A11');rc.value=(R.match?'✓ '+L('已与银行文件核对一致：','Reconciled with bank file: ')+R.payable.length+L(' 笔 · $',' payments · $')+R.regTotal.toFixed(2)+'   NB_EFT_'+run.id+'_CPA005.txt':'! '+L('与银行文件不一致，请勿支付','Does not match bank file. Do not pay.'));
+  ws.mergeCells(`A11:${last}11`);const rc=ws.getCell('A11');rc.value=(R.match?'✓ Reconciled with bank file: '+R.payable.length+' payments · net $'+R.regTotal.toFixed(2)+'   NB_EFT_'+run.id+'_CPA005.txt':'! '+L('与银行文件不一致，请勿支付','Does not match bank file. Do not pay.'));
   rc.font={size:9,bold:true,color:{argb:R.match?GREEN:RED}};ws.getRow(11).height=20;rc.alignment={vertical:'middle'};
   // 表头（第 13 行）
-  const H=ws.getRow(13);cols.forEach(([n],i)=>{const c=H.getCell(i+1);c.value=n;c.font={bold:true,size:9,color:{argb:'FFFFFFFF'}};fill(c,BLUE);c.alignment={vertical:'middle',horizontal:i>=4&&i<=8?'right':(i===10?'center':'left'),indent:i===9?2:0}});H.height=22;
+  const H=ws.getRow(13);cols.forEach(([n],i)=>{const c=H.getCell(i+1);c.value=n;c.font={bold:true,size:9,color:{argb:'FFFFFFFF'}};fill(c,BLUE);c.alignment={vertical:'middle',horizontal:i>=4&&i<=7?'right':(i===9?'center':'left'),indent:i===8?2:0}});H.height=22;
   // 明细，按站点分组
   const groups={};rows.forEach(r=>{const g=r.d.site||r.d.city||'—';(groups[g]=groups[g]||[]).push(r)});
   let rn=14;const thin={bottom:{style:'thin',color:{argb:LINE}}};
   Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([g,v])=>{const gr=ws.getRow(rn),first=rn+1,lastR=rn+v.length;
-    gr.getCell(1).value='■ '+g+' · '+(v[0].d.prov||'')+'   '+v.length+' '+L('人','drivers');
-    ['E','F','G','H','I'].forEach(c=>{gr.getCell(c).value={formula:`SUBTOTAL(9,${c}${first}:${c}${lastR})`};gr.getCell(c).numFmt=MONEY});
+    gr.getCell(1).value='■ '+g+' · '+(v[0].d.prov||'')+'   '+v.length+' '+(v.length===1?'driver':'drivers');
+    ['E','F','G','H'].forEach(c=>{gr.getCell(c).value={formula:`SUBTOTAL(9,${c}${first}:${c}${lastR})`};gr.getCell(c).numFmt=MONEY});
     for(let i=1;i<=NC;i++){const c=gr.getCell(i);fill(c,GRP);c.font={bold:true,size:9.5,color:{argb:BLUE}};c.border=thin}gr.height=20;rn++;
     v.forEach(r=>{const row=ws.getRow(rn);const pay=r.net>0&&r.bankOk;
-      row.values=[r.id,r.d.last+', '+r.d.first,r.d.site||r.d.city,r.d.prov,r.fees,r.ded,{formula:`E${rn}+F${rn}`},r.gst,{formula:`G${rn}+H${rn}`},r.d.inst+'-'+r.d.transit+'-***'+String(r.d.acct||'').slice(-3),pay?L('是','Yes'):L('否','No')];
-      [5,6,7,8,9].forEach(i=>row.getCell(i).numFmt=MONEY);for(let i=1;i<=NC;i++){const c=row.getCell(i);c.border=thin;c.font={size:9.5,color:{argb:i===1||i===10?MUTED:INK},bold:i===9||i===2}}
-      row.getCell(10).alignment={indent:2};row.getCell(11).alignment={horizontal:'center'};if(!pay)row.getCell(11).font={size:9.5,bold:true,color:{argb:RED}};row.height=18;rn++})});
+      row.values=[r.id,r.d.last+', '+r.d.first,r.d.site||r.d.city,r.d.prov,r.fees,r.ded,r.gst,{formula:`E${rn}+F${rn}+G${rn}`},r.d.inst+'-'+r.d.transit+'-***'+String(r.d.acct||'').slice(-3),pay?L('是','Yes'):L('否','No')];
+      [5,6,7,8].forEach(i=>row.getCell(i).numFmt=MONEY);for(let i=1;i<=NC;i++){const c=row.getCell(i);c.border=thin;c.font={size:9.5,color:{argb:i===1||i===9?MUTED:INK},bold:i===8||i===2}}
+      row.getCell(9).alignment={indent:2};row.getCell(10).alignment={horizontal:'center'};if(!pay)row.getCell(10).font={size:9.5,bold:true,color:{argb:RED}};row.height=18;rn++})});
   const tr=ws.getRow(rn);tr.getCell(1).value=L('合计','Total')+' · '+rows.length+' '+L('人','drivers');
-  ['E','F','G','H','I'].forEach(c=>{tr.getCell(c).value={formula:`SUBTOTAL(9,${c}14:${c}${rn-1})`};tr.getCell(c).numFmt=MONEY});
+  ['E','F','G','H'].forEach(c=>{tr.getCell(c).value={formula:`SUBTOTAL(9,${c}14:${c}${rn-1})`};tr.getCell(c).numFmt=MONEY});
   for(let i=1;i<=NC;i++){const c=tr.getCell(i);c.font={bold:true,size:10.5,color:{argb:INK}};c.border={top:{style:'medium',color:{argb:INK}},bottom:{style:'double',color:{argb:INK}}}}tr.height=24;
   ws.autoFilter={from:'A13',to:last+'13'};
   // 签字栏
-  rn+=3;[['A','C',L('制表 Prepared by','Prepared by')],['E','G',L('复核 Reviewed by','Reviewed by')],['I','K',L('审批 Approved by','Approved by')]].forEach(([a,b,lab])=>{ws.mergeCells(`${a}${rn}:${b}${rn}`);ws.getCell(a+rn).border={bottom:{style:'thin',color:{argb:INK}}};
+  rn+=3;[['A','B',L('制表 Prepared by','Prepared by')],['D','F',L('复核 Reviewed by','Reviewed by')],['H','J',L('审批 Approved by','Approved by')]].forEach(([a,b,lab])=>{ws.mergeCells(`${a}${rn}:${b}${rn}`);ws.getCell(a+rn).border={bottom:{style:'thin',color:{argb:INK}}};
     ws.mergeCells(`${a}${rn+1}:${b}${rn+1}`);ws.getCell(a+(rn+1)).value=lab;ws.getCell(a+(rn+1)).font={bold:true,size:9};ws.mergeCells(`${a}${rn+2}:${b}${rn+2}`);ws.getCell(a+(rn+2)).value=L('日期 Date：','Date:');ws.getCell(a+(rn+2)).font={size:8,color:{argb:MUTED}}});
   ws.getRow(rn).height=26;rn+=4;ws.mergeCells(`A${rn}:${last}${rn}`);ws.getCell('A'+rn).value=L('本表含个人财务信息，仅限授权人员查阅。银行账号仅显示末 3 位。T4A box 048 按服务费（不含 GST/HST）计。','Contains personal financial information; authorized staff only. Bank accounts show last 3 digits. T4A box 048 uses service fees excluding GST/HST.');ws.getCell('A'+rn).font={size:8,italic:true,color:{argb:'FF98A1B0'}};
   ws.pageSetup.printTitlesRow='13:13';
