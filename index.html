@@ -2570,6 +2570,7 @@ function openInvite(id){const i=S.invites.find(x=>x.id===id);i.status='opened';c
 
 
 /* ---------- 站点二维码 ---------- */
+const QR_BASE='https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/?s=';
 function siteSlug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function renderQR(){
   const wl=S.whitelist;const wk=S.drivers.filter(d=>d.source==='qr'&&d.log.some(l=>l.t.slice(0,10)>=addDays(TODAY,-7))).length;
@@ -2578,13 +2579,13 @@ function renderQR(){
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${SITES.map(s=>{const x=S.sites[s];const age=-daysTo(x.updated);return `<div class="card" style="margin:0">
     <div class="row" style="justify-content:space-between"><h2>${s}</h2><span class="pill gray">扫码 ${x.scans} 次</span></div>
     <div style="background:#fff;border-radius:12px;padding:12px;width:164px;height:164px;margin:12px auto" id="qr_${siteSlug(s)}"></div>
-    <p class="mono muted" style="text-align:center;font-size:11px;margin:0 0 10px;word-break:break-all">join.neighbour.express/s/${siteSlug(s)}</p>
+    <p class="mono muted" style="text-align:center;font-size:11px;margin:0 0 10px;word-break:break-all">${QR_BASE.replace('https://','')}${siteSlug(s)}</p>
     <label>站点码（主管当面告知司机）</label><div class="row" style="justify-content:space-between"><span class="mono" style="font-size:26px;font-weight:700;letter-spacing:.15em;color:var(--green)">${x.code}</span><span class="${age>30?'pill warn':'muted'}" style="font-size:12px">${age>30?'已用 '+age+' 天，建议更换':'更新于 '+x.updated}</span></div>
     <div class="row" style="margin-top:12px"><button class="btn sm" onclick="rotateCode('${s}')">更换站点码</button><button class="btn sm" onclick="dlQR('${s}')">下载二维码</button><button class="btn sm primary" onclick="simScan('${s}')">模拟扫码</button></div></div>`}).join('')}</div>
   <div class="card" style="margin-top:16px"><h2>手机号名单（可选）</h2><p class="sub">开启后，只有名单里的手机号能完成注册，其他号码会被拦下并提示联系站点。名单可从派送系统导出。</p>
     <label class="check"><input type="checkbox" id="wl_on" ${wl.on?'checked':''}> 只允许名单内手机号注册</label>
     <div class="row"><span class="pill ${wl.phones.length?'info':'gray'}">名单 ${wl.phones.length} 个号码</span><label class="btn sm" style="margin:0">上传手机号 Excel / CSV<input type="file" id="wl_imp" accept=".xlsx,.xls,.csv" class="hidden"></label><button class="btn sm" id="wl_demo">用演示名单</button>${wl.phones.length?'<button class="btn sm" id="wl_clr">清空名单</button>':''}</div></div>`;
-  SITES.forEach(s=>{const el=document.getElementById('qr_'+siteSlug(s));el.appendChild(qrCanvas('https://join.neighbour.express/s/'+siteSlug(s),140))});
+  SITES.forEach(s=>{const el=document.getElementById('qr_'+siteSlug(s));el.appendChild(qrCanvas(QR_BASE+siteSlug(s),140))});
   const g=id=>document.getElementById(id);
   g('wl_on').onchange=e=>{if(e.target.checked&&!wl.phones.length){e.target.checked=false;toast('请先上传手机号名单');return}wl.on=e.target.checked;save();toast(wl.on?'已开启名单限制':'已关闭名单限制')};
   g('wl_demo').onclick=()=>{wl.phones=['6475550101','6045550199','4035550142','5145550166'];save();renderQR();toast('已载入演示名单：647-555-0101 等 4 个')};
@@ -2595,7 +2596,7 @@ function renderQR(){
 function qrCanvas(text,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),px=Math.floor(size/n);c.width=c.height=px*n;c.style.width=c.style.height=size+'px';
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0f1a33';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*px,r*px,px,px);return c}
 function rotateCode(s){if(!confirm(s+' 站点码更换后旧码立即失效，正在注册的司机需要用新码。继续？'))return;S.sites[s].code=newCode();S.sites[s].updated=TODAY;save();renderQR();toast(s+' 新站点码：'+S.sites[s].code)}
-function dlQR(s){const c=qrCanvas('https://join.neighbour.express/s/'+siteSlug(s),300);
+function dlQR(s){const c=qrCanvas(QR_BASE+siteSlug(s),300);
   const W=600,H=760,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#2f4f93';x.fillRect(0,0,W,H);x.fillStyle='#6aa65a';x.beginPath();x.moveTo(0,H);x.lineTo(0,H-120);x.lineTo(W,H-220);x.lineTo(W,H);x.fill();
   x.fillStyle='#fff';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('扫码注册 NB 司机',W/2,80);x.font='24px sans-serif';x.fillText(s+' 站点',W/2,122);
   x.fillStyle='#fff';x.fillRect(130,160,340,340);x.imageSmoothingEnabled=false;x.drawImage(c,150,180,300,300);x.font='22px sans-serif';x.fillText('需要站点码？请找站点主管',W/2,560);
@@ -2799,6 +2800,7 @@ function renderAuth(){
     if(d&&!e.id){if(d.sin.slice(-3)!==g('sin3').value.trim())e.sin3='与档案不符';if(d.phone.replace(/\D/g,'').slice(-4)!==g('phone').value.trim())e.phone='与档案不符'}
     setErr(e);if(Object.values(e).some(Boolean))return;S.accounts[id]={email:em,pw:pwHash(pw)};log(d,'创建员工门户账号','司机本人');S.session=id;save();pView='home';renderPortal();toast('账号已创建')};
 }
+try{const q=new URLSearchParams(location.search).get('s');const st=q&&SITES.find(x=>siteSlug(x)===q.toLowerCase());if(st){history.replaceState(null,'',location.pathname);simScan(st)}}catch(e){}
 render();
 </script>
 </body>
