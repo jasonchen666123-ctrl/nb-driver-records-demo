@@ -2569,7 +2569,7 @@ function renderRegister(){
   if(regStep===1)body=`<div class="section-t">基本信息</div><div class="note" style="margin-bottom:14px"><b>请填写法定姓名（Legal name）</b>：必须与 SIN 卡、驾照上的拼写完全一致，不要填英文名、昵称或常用名。税单和银行打款都按这个名字，填错会导致打款失败或税单作废。</div>${f('last','法定姓 Legal last name','如 CHEN')}${f('first','法定名 Legal first name（含中间名）','如 WEI MING')}${regData.mode==='qr'?`<div style="margin-bottom:16px"><label>手机（已验证 · ${esc(regData.site)} 站点扫码）</label><input value="${esc(regData.phone)}" readonly style="opacity:.7"></div>`:f('phone','手机','(416) 555-1234','tel')}${f('email','邮箱','name@example.com','email')}
     <div class="section-t">税务信息（T4A 需要）</div>${f('sin','SIN 社会保险号','9 位数字')}${f('gst','GST/HST 号（如已注册，选填）','123456789RT0001')}`;
   if(regStep===2)body=`<div class="section-t">邮寄地址（印在 T4A 上）</div>${f('addr','街道地址','123 Main St')}${f('city','城市','Toronto')}
-    <div class="field" data-k="prov"><label>省份</label><select id="r_prov">${PROV.map(p=>`<option ${regData.prov===p||(!regData.prov&&p==='ON')?'selected':''}>${p}</option>`).join('')}</select><div class="msg"></div></div>${f('postal','邮编','M5V 2T6')}`;
+    <div class="field" data-k="prov"><label>省份</label><select id="r_prov">${PROV.map(p=>`<option ${regData.prov===p||(!regData.prov&&p==='ON')?'selected':''}>${p}</option>`).join('')}</select><div class="msg"></div></div>${f('postal','邮编','M5V 2T6')}<div class="section-t">送货车辆</div><div class="field" data-k="vehicle"><label>使用的车辆</label><select id="r_vehicle"><option value="own" ${regData.vehicle!=='company'?'selected':''}>自己的车辆</option><option value="company" ${regData.vehicle==='company'?'selected':''}>公司提供的车辆</option></select><div class="msg"></div></div>${f('plate','车牌号','ABC 123')}`;
   if(regStep===3)body=`<div class="section-t">收款银行账户</div>${f('inst','Institution 银行代码','3 位，如 004')}${f('transit','Transit 分行号','5 位')}${f('acct','Account 账号','7–12 位')}
     <div class="upload" onclick="this.innerHTML='✓ void_cheque.jpg 已上传（演示）';this.style.color='var(--ok)'">上传 void cheque 或 direct deposit form（点击模拟）</div>
     <div class="section-t">确认与授权</div>
@@ -2588,7 +2588,7 @@ function renderRegister(){
     app.querySelectorAll('.field').forEach(fd=>{const k=fd.dataset.k;fd.classList.toggle('err',!!errs[k]);fd.querySelector('.msg').textContent=errs[k]||''});
     if(Object.keys(errs).length)return;
     if(regStep<3){regStep++;renderRegister();return}
-    const d={id:nextId(),last:regData.last,first:regData.first,sin:regData.sin.replace(/\D/g,''),gst:regData.gst||'',phone:regData.phone,email:regData.email,addr:regData.addr,city:regData.city,prov:regData.prov,postal:regData.postal.toUpperCase(),inst:regData.inst,transit:regData.transit,acct:regData.acct,status:'pending',source:regData.mode==='qr'?'qr':'',site:regData.site||'',econsent:!!regData.econsent,created:new Date().toISOString().slice(0,10)};
+    const d={id:nextId(),last:regData.last,first:regData.first,sin:regData.sin.replace(/\D/g,''),gst:regData.gst||'',phone:regData.phone,email:regData.email,addr:regData.addr,city:regData.city,prov:regData.prov,postal:regData.postal.toUpperCase(),inst:regData.inst,transit:regData.transit,acct:regData.acct,status:'pending',source:regData.mode==='qr'?'qr':'',vehicle:regData.vehicle||'own',plate:regData.plate||'',site:regData.site||'',econsent:!!regData.econsent,created:new Date().toISOString().slice(0,10)};
     S.drivers.push(d);if(regData.mode==='qr')markRoster(d);save();regData={};regStep=1;toast('注册已提交，等待审核：'+d.id);S.tab='drivers';render();
   };
 }
@@ -2596,7 +2596,7 @@ function validateStep(step,d){const e={};
   if(step===1){const nm=/^[A-Za-zÀ-ÿ\u4e00-\u9fa5][A-Za-zÀ-ÿ\u4e00-\u9fa5 '\-.]*$/;if(!d.last)e.last='请填写法定姓';else if(!nm.test(d.last))e.last='只能包含字母，不能有数字或符号';if(!d.first)e.first='请填写法定名';else if(!nm.test(d.first))e.first='只能包含字母，不能有数字或符号';if(!/^\D*(\d\D*){10}$/.test(d.phone||''))e.phone='请填写 10 位电话';if(!/^\S+@\S+\.\S+$/.test(d.email||''))e.email='邮箱格式不正确';
     if(!sinValid(d.sin))e.sin='SIN 无效（需 9 位且通过校验）';else if(S.drivers.some(x=>x.sin===d.sin.replace(/\D/g,'')))e.sin='该 SIN 已注册，请联系站点';
     if(d.gst&&!/^\d{9}RT\d{4}$/i.test(d.gst.replace(/\s/g,'')))e.gst='格式应为 9 位数字 + RT + 4 位'}
-  if(step===2){if(!d.addr)e.addr='请填写地址';if(!d.city)e.city='请填写城市';if(!/^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test(d.postal||''))e.postal='邮编格式如 M5V 2T6'}
+  if(step===2){if(!d.plate)e.plate='请填写车牌号';if(!d.addr)e.addr='请填写地址';if(!d.city)e.city='请填写城市';if(!/^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test(d.postal||''))e.postal='邮编格式如 M5V 2T6'}
   if(step===3){if(!/^\d{3}$/.test(d.inst||''))e.inst='需 3 位数字';if(!/^\d{5}$/.test(d.transit||''))e.transit='需 5 位数字';if(!/^\d{7,12}$/.test(d.acct||''))e.acct='需 7–12 位数字';
     else if(S.drivers.some(x=>x.acct===d.acct&&x.transit===d.transit))e.acct='该账户已被其他司机使用，请核实';if(!d.agree)e.agree='请先签署承包人协议'}
   return e}
@@ -2617,7 +2617,7 @@ function renderDrivers(){
     <div class="row">${bulkBtn()}<input id="dq" placeholder="搜索编号 / 姓名 / 城市" style="width:200px" value="${esc(drvQ)}">
     <select id="df" style="width:auto"><option value="all">全部状态</option><option value="pending" ${drvFilter==='pending'?'selected':''}>待审核</option><option value="active" ${drvFilter==='active'?'selected':''}>在职</option></select></div></div>
     <div class="tbl-wrap"><table><tr><th>编号</th><th>姓名</th><th>SIN</th><th>城市</th><th>银行</th><th>GST</th><th>电子税单</th><th>状态</th><th></th></tr>
-    ${list.map(d=>`<tr><td class="mono">${d.id}</td><td>${esc(d.last)}, ${esc(d.first)}${srcTag(d)}</td><td class="mono">${maskSin(d.sin)}</td><td>${esc(d.city)}, ${d.prov}</td><td class="mono">${d.inst}-${d.transit}-***${d.acct.slice(-3)}</td><td>${d.gst?'<span class="pill info">已注册</span>':'<span class="muted">—</span>'}</td><td>${d.econsent?'✓':'<span class="muted">邮寄</span>'}</td>
+    ${list.map(d=>`<tr><td class="mono">${d.id}</td><td>${esc(d.last)}, ${esc(d.first)}${srcTag(d)}${d.vehicle==='company'?' <span class="pill warn">公司车辆</span>':''}</td><td class="mono">${maskSin(d.sin)}</td><td>${esc(d.city)}, ${d.prov}</td><td class="mono">${d.inst}-${d.transit}-***${d.acct.slice(-3)}</td><td>${d.gst?'<span class="pill info">已注册</span>':'<span class="muted">—</span>'}</td><td>${d.econsent?'✓':'<span class="muted">邮寄</span>'}</td>
       <td>${d.status==='active'?'<span class="pill ok">在职</span>':'<span class="pill warn">待审核</span>'}</td>
       <td class="right">${d.status==='pending'?`<button class="btn sm primary" onclick="approveDrv('${d.id}')">审核通过</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">无结果</td></tr>'}
     </table></div></div>`;
@@ -2657,7 +2657,7 @@ function renderRuns(){
   <div class="card"><div class="row" style="justify-content:space-between"><h2>结算批次</h2><button class="btn sm primary" id="newRun">+ 新建</button></div><p class="sub">每期一个批次</p>
     ${S.runs.slice().reverse().map(r=>`<div class="run-item ${r.id===S.selRun?'sel':''}" onclick="S.selRun='${r.id}';renderRuns()"><div><b>${esc(r.name)}</b><div class="muted" style="font-size:12px">付款日 ${r.payDate}</div></div><div class="right"><div>${money(runTotal(r.id))}</div><span class="pill ${st[r.status][0]}">${st[r.status][1]}</span></div></div>`).join('')}
   </div>
-  <div>${run?`<div class="card">
+  <div>${taxCard()}${run?`<div class="card">
     <div class="flow"><b class="${run.status==='draft'?'on':''}">1 导入金额</b>→<b class="${run.status==='approved'?'on':''}">2 财务审批</b>→<b class="${run.status==='paid'||run.status==='sent'?'on':''}">3 银行打款</b></div>
     <div class="row" style="justify-content:space-between"><div><h2>${esc(run.name)}</h2><p class="sub" style="margin:0">付款日 ${run.payDate} · ${new Set(pays.map(p=>p.driverId)).size} 位司机 · 合计 <b>${money(runTotal(run.id))}</b></p></div>
     <div class="row">${run.status==='draft'?`<button class="btn dark" onclick="setRun('approved')">审批锁定</button>`:''}${run.status==='approved'?`<button class="btn" onclick="setRun('draft')">退回</button><button class="btn primary" onclick="openPay()">一键支付</button>`:''}</div></div>
@@ -2668,8 +2668,8 @@ function renderRuns(){
       <div style="flex:2;min-width:140px"><label>原因 / 备注</label><input id="a_note" placeholder="如：奖金、设备扣款"></div>
       <button class="btn dark" id="a_add">添加</button></div><div id="a_err" style="color:var(--err);font-size:12px;min-height:16px;margin-top:4px"></div>`:'<p class="note" style="margin-top:14px">已锁定：不能再改原单。如需更正，请在下一期添加调整项。</p>'}
     <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>司机</th><th>姓名</th><th>备注</th><th class="right">服务费</th><th class="right">GST/HST</th><th class="right">实付</th>${run.status==='draft'?'<th></th>':''}</tr>
-    ${pays.map(p=>{const d=drv(p.driverId)||{};const g=d.gst?Math.round(p.amount*(GST_RATE[d.prov]||.05)*100)/100:0;return `<tr><td class="mono">${p.driverId}</td><td>${esc(d.last)}, ${esc(d.first)}</td><td>${p.note?esc(p.note):'<span class="muted">—</span>'}</td><td class="right ${p.amount<0?'':''}" style="${p.amount<0?'color:var(--err)':''}">${money(p.amount)}</td><td class="right muted">${g?money(g):'—'}</td><td class="right"><b>${money(p.amount+g)}</b></td>${run.status==='draft'?`<td class="right"><button class="btn sm" onclick="delPay('${p.id}')">删除</button></td>`:''}</tr>`}).join('')||'<tr><td colspan="7" class="muted">还没有金额，上传 Excel 或手动添加</td></tr>'}
-    </table></div><p class="muted" style="font-size:12px">已注册 GST/HST 的司机按省税率另付税款；T4A box 048 只计服务费，不含 GST/HST。</p></div>${run.status!=='draft'?payPanel(run):''}`:'<div class="card">暂无批次</div>'}</div></div>`;
+    ${pays.map(p=>{const d=drv(p.driverId)||{};const g=d.gst?Math.round(p.amount*taxRate(d)*100)/100:0;return `<tr><td class="mono">${p.driverId}</td><td>${esc(d.last)}, ${esc(d.first)}</td><td>${p.note?esc(p.note):'<span class="muted">—</span>'}</td><td class="right ${p.amount<0?'':''}" style="${p.amount<0?'color:var(--err)':''}">${money(p.amount)}</td><td class="right muted">${g?money(g):'—'}</td><td class="right"><b>${money(p.amount+g)}</b></td>${run.status==='draft'?`<td class="right"><button class="btn sm" onclick="delPay('${p.id}')">删除</button></td>`:''}</tr>`}).join('')||'<tr><td colspan="7" class="muted">还没有金额，上传 Excel 或手动添加</td></tr>'}
+    </table></div><p class="muted" style="font-size:12px">${taxNote()}</p></div>${run.status!=='draft'?payPanel(run):''}`:'<div class="card">暂无批次</div>'}</div></div>`;
   document.getElementById('newRun').onclick=()=>{const d=new Date();d.setDate(d.getDate()+5);const ds=d.toISOString().slice(0,10);const id='RUN-'+ds.replace(/-/g,'')+'-'+(S.runs.length+1);S.runs.push({id,name:'第 '+(S.runs.length+1)+' 期结算',payDate:ds,status:'draft'});S.selRun=id;save();renderRuns();toast('已新建批次')};
   if(run&&run.status==='draft'){
     document.getElementById('a_add').onclick=()=>{const amt=parseFloat(document.getElementById('a_amt').value);const note=document.getElementById('a_note').value.trim();const er=document.getElementById('a_err');
@@ -2687,7 +2687,7 @@ function setRun(s){const r=S.runs.find(x=>x.id===S.selRun);if(s==='approved'&&!S
 function delPay(id){S.pays=S.pays.filter(p=>p.id!==id);save();renderRuns()}
 function exportBank(){const r=S.runs.find(x=>x.id===S.selRun);const m={};S.pays.filter(p=>p.runId===r.id).forEach(p=>{m[p.driverId]=(m[p.driverId]||0)+p.amount});
   const rows=[['Payee ID','Payee Name','Institution','Transit','Account','Amount','Pay Date','Reference']];
-  Object.entries(m).forEach(([id,a])=>{const d=drv(id);const g=d.gst?Math.round(a*(GST_RATE[d.prov]||.05)*100)/100:0;if(a+g>0)rows.push([id,d.first+' '+d.last,d.inst,d.transit,d.acct,(a+g).toFixed(2),r.payDate,'NB '+r.id])});
+  Object.entries(m).forEach(([id,a])=>{const d=drv(id);const g=d.gst?Math.round(a*taxRate(d)*100)/100:0;if(a+g>0)rows.push([id,d.first+' '+d.last,d.inst,d.transit,d.acct,(a+g).toFixed(2),r.payDate,'NB '+r.id])});
   download(rows.map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'NB_EFT_'+r.id+'.csv','text/csv');toast('已导出 '+(rows.length-1)+' 笔（正式版按银行 EFT 格式生成）')}
 function download(content,name,type){const b=new Blob(['\ufeff'+content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
@@ -2773,7 +2773,7 @@ function myStubs(id){
     const lines=S.pays.filter(p=>p.runId===r.id&&p.driverId===id);if(!lines.length)return null;
     const d=drv(id);const earn=lines.filter(p=>p.amount>0),ded=lines.filter(p=>p.amount<0);
     const gross=earn.reduce((a,p)=>a+p.amount,0),dsum=ded.reduce((a,p)=>a+p.amount,0);
-    const gst=d.gst?Math.round((gross+dsum)*(GST_RATE[d.prov]||.05)*100)/100:0;
+    const gst=d.gst?Math.round((gross+dsum)*taxRate(d)*100)/100:0;
     const y=r.payDate.slice(0,4);
     const ytd=S.pays.filter(p=>p.driverId===id&&S.runs.some(x=>x.id===p.runId&&x.status!=='draft'&&x.payDate.startsWith(y)&&x.payDate<=r.payDate)).reduce((a,p)=>a+p.amount,0);
     return {run:r,earn,ded,gross,dsum,gst,net:gross+dsum+gst,ytd}}).filter(Boolean)}
@@ -2829,7 +2829,7 @@ function stubDetail(u,s){
   <div class="row" style="justify-content:space-between;margin-top:14px"><div><h2>${esc(s.run.name)}</h2><p class="sub" style="margin:0">付款日 ${s.run.payDate} · 状态 ${s.run.status==='paid'?'已到账':'处理中'}</p></div><div class="right"><div class="muted" style="font-size:12px">实付金额</div><div class="big-num" style="font-size:30px;margin:4px 0 0;color:var(--green)">${money(s.net)}</div></div></div>
   <div class="section-t">收入</div><table>${s.earn.map(p=>`<tr><td>派送服务费${p.note?' · '+esc(p.note):''}</td><td class="right">${money(p.amount)}</td></tr>`).join('')}<tr><td><b>小计</b></td><td class="right"><b>${money(s.gross)}</b></td></tr></table>
   ${s.ded.length?`<div class="section-t">扣款</div><table>${s.ded.map(p=>`<tr><td>${esc(p.note||'扣款')}</td><td class="right" style="color:var(--err)">${money(p.amount)}</td></tr>`).join('')}</table>`:''}
-  ${s.gst?`<div class="section-t">税费</div><table><tr><td>GST/HST（${Math.round((GST_RATE[u.prov]||.05)*100)}%，由你自行申报缴纳）</td><td class="right">${money(s.gst)}</td></tr></table>`:''}
+  ${s.gst?`<div class="section-t">税费</div><table><tr><td>GST/HST（${Math.round(taxRate(u)*100)}%，由你自行申报缴纳）</td><td class="right">${money(s.gst)}</td></tr></table>`:(u.gst?'<div class="section-t">税费</div><table><tr><td>GST/HST 0%（零税率，联运）</td><td class="right">$0.00</td></tr></table>':'')}
   <div class="section-t">汇总</div><table><tr><td>独立承包人，公司不代扣所得税、CPP、EI</td><td class="right muted">$0.00</td></tr><tr><td>存入账户 ${u.inst}-${u.transit}-***${u.acct.slice(-3)}</td><td class="right"><b>${money(s.net)}</b></td></tr><tr><td class="muted">${s.run.payDate.slice(0,4)} 年累计服务费（YTD）</td><td class="right muted">${money(s.ytd)}</td></tr></table></div>`}
 function stubPDF(uid,rid){const u=drv(uid);const s=myStubs(uid).find(x=>x.run.id===rid);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
   doc.setFillColor(15,26,51);doc.rect(0,0,612,64,'F');doc.setFillColor(106,166,90);doc.rect(0,64,612,3,'F');doc.addImage(LOGO_PNG,'PNG',28,12,110,40);doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Contractor Pay Statement',152,30);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(S.payer.name+'   Pay date '+s.run.payDate,152,47);
@@ -3096,7 +3096,7 @@ function pR(s,n){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/
 function pL(s,n){return String(s).padStart(n,'0').slice(-n)}
 function todayL(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function regRows(run){const m={};S.pays.filter(p=>p.runId===run.id).forEach(p=>{const x=m[p.driverId]=m[p.driverId]||{fees:0,ded:0};if(p.amount>=0)x.fees+=p.amount;else x.ded+=p.amount});
-  return Object.entries(m).map(([id,x])=>{const d=drv(id)||{};const sub=Math.round((x.fees+x.ded)*100)/100;const gst=d.gst&&sub>0?Math.round(sub*(GST_RATE[d.prov]||.05)*100)/100:0;const net=Math.round((sub+gst)*100)/100;
+  return Object.entries(m).map(([id,x])=>{const d=drv(id)||{};const sub=Math.round((x.fees+x.ded)*100)/100;const gst=d.gst&&sub>0?Math.round(sub*taxRate(d)*100)/100:0;const net=Math.round((sub+gst)*100)/100;
     const bankOk=/^\d{3}$/.test(d.inst||'')&&/^\d{5}$/.test(d.transit||'')&&/^\d{7,12}$/.test(d.acct||'');return {id,d,fees:Math.round(x.fees*100)/100,ded:Math.round(x.ded*100)/100,sub,gst,net,bankOk}}).sort((a,b)=>a.id.localeCompare(b.id))}
 function cpa005(run,rows){const P=S.payer;const oid=pR(P.eftId||'0000000000',10);const fno=pL(run.fileNo||1,4);let rec=1,cents=0;const L=[];
   L.push(('A'+pL(rec++,9)+oid+fno+jdate(todayL())+pR('',5)).padEnd(1464,' '));
@@ -3114,7 +3114,7 @@ function reconcile(run){const rows=regRows(run);const payable=rows.filter(r=>r.n
   const match=f.count===payable.length&&Math.round(f.total*100)===Math.round(regTotal*100)&&f.segLen&&f.recLen;
   return {rows,payable,regTotal,file:f,issues,match,blocking:rows.some(r=>!r.bankOk)||!match}}
 function exportRegisterX(){const run=S.runs.find(x=>x.id===S.selRun);const R=reconcile(run);const P=S.payer;
-  const head=[[P.name+' — Payroll Register'],['批次',run.name+' ('+run.id+')'],['付款日',run.payDate],['生成时间',new Date().toLocaleString()],[],['司机编号','法定姓名','城市','省','服务费','扣款','小计','GST/HST','实付','银行账户','本期打款']];
+  const head=[[P.name+' — Payroll Register'],['批次',run.name+' ('+run.id+')'],['付款日',run.payDate],['生成时间',new Date().toLocaleString()],['GST/HST',taxLabel()],[],['司机编号','法定姓名','城市','省','服务费','扣款','小计','GST/HST','实付','银行账户','本期打款']];
   const body=R.rows.map(r=>[r.id,r.d.last+', '+r.d.first,r.d.city,r.d.prov,r.fees,r.ded,r.sub,r.gst,r.net,r.d.inst+'-'+r.d.transit+'-***'+String(r.d.acct||'').slice(-3),r.net>0&&r.bankOk?'是':'否']);
   const tot=['合计',R.rows.length+' 人','','',...['fees','ded','sub','gst','net'].map(k=>Math.round(R.rows.reduce((a,r)=>a+r[k],0)*100)/100),'','打款 '+R.payable.length+' 笔 / '+R.regTotal.toFixed(2)];
   const ws=XLSX.utils.aoa_to_sheet([...head,...body,[],tot]);ws['!cols']=[{wch:10},{wch:24},{wch:12},{wch:5},{wch:11},{wch:11},{wch:11},{wch:10},{wch:11},{wch:18},{wch:18}];
@@ -3129,7 +3129,7 @@ function exportRegisterPDF(){const run=S.runs.find(x=>x.id===S.selRun);const R=r
     const v=[r.id,(r.d.last+', '+r.d.first).slice(0,30),r.fees.toFixed(2),r.ded.toFixed(2),r.gst.toFixed(2),r.net.toFixed(2),r.d.inst+'-'+r.d.transit+'-***'+String(r.d.acct||'').slice(-3)];
     cols.forEach(([,x],i)=>doc.text(String(v[i]).normalize('NFD').replace(/[\u0300-\u036f]/g,''),i>=2&&i<=5?x+60:x,y,i>=2&&i<=5?{align:'right'}:{}));y+=16});
   y+=6;doc.line(40,y-10,752,y-10);doc.setFont('helvetica','bold');doc.text('Total  '+R.rows.length+' drivers',40,y);['fees','ded','gst','net'].forEach((k,i)=>doc.text(R.rows.reduce((a,r)=>a+r[k],0).toFixed(2),[300,380,470,550][i]+60,y,{align:'right'}));
-  y+=18;doc.setFont('helvetica','normal');doc.text('Payments in bank file: '+R.payable.length+'   Total: '+R.regTotal.toFixed(2)+'   Reconciled with bank file: '+(R.match?'YES':'NO'),40,y);
+  y+=18;doc.setFont('helvetica','normal');doc.text('GST/HST: '+(S.payer.taxMode==='ontop'?'charged at provincial rate for registered drivers':'0% zero-rated (interlining; drivers use own vehicles)'),40,y);y+=14;doc.text('Payments in bank file: '+R.payable.length+'   Total: '+R.regTotal.toFixed(2)+'   Reconciled with bank file: '+(R.match?'YES':'NO'),40,y);
   y+=28;doc.text('Prepared by: ______________________      Approved by: ______________________      Date: ____________',40,y);
   doc.save('NB_Payroll_Register_'+run.id+'.pdf');toast('已导出 PDF')}
 function dlCPA(){const run=S.runs.find(x=>x.id===S.selRun);const R=reconcile(run);if(!R.match){toast('核对不一致，不能导出');return}const bl=new Blob([R.file.text],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='NB_EFT_'+run.id+'_CPA005.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已导出 CPA 005 示例文件')}
@@ -3160,6 +3160,14 @@ function confirmPay(){const run=S.runs.find(x=>x.id===S.selRun);const i=document
 function resendPay(id){const run=S.runs.find(x=>x.id===S.selRun);if(!confirm('确认司机已在员工门户更正银行账户，并已电话核实？将单独重发这一笔。'))return;run.payStatus[id]='submitted';save();renderRuns();
   setTimeout(()=>{run.payStatus[id]='settled';if(!Object.values(run.payStatus).includes('returned'))run.status='paid';save();if(S.tab==='runs')renderRuns();toast('重发成功')},1500)}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pp;if(k){S.payer[k]=e.target.value.trim();save()}});
+
+/* ===== GST/HST 处理方式 ===== */
+if(!S.payer.taxMode)S.payer.taxMode='interline';
+function taxRate(d){if(!d||!d.gst)return 0;if(S.payer.taxMode==='ontop'||d.vehicle==='company')return GST_RATE[d.prov]||.05;return 0}
+function taxLabel(){return S.payer.taxMode==='ontop'?'已注册司机按省税率另付 GST/HST':'GST/HST 0%（零税率，联运；司机使用自有车辆）'}
+function taxNote(){return S.payer.taxMode==='ontop'?'已注册 GST/HST 的司机按省税率另付税款；T4A box 048 只计服务费，不含 GST/HST。':'GST/HST 按联运零税率处理（司机使用自有车辆），已注册司机按 0% 结算；使用公司车辆的司机单独按省税率另付。T4A box 048 只计服务费。'}
+function taxCard(){return `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>GST/HST 处理方式</h2><p class="sub" style="margin:0">${S.payer.taxMode==='ontop'?'已注册司机按所在省税率另付。':'按联运（interlining）零税率：已注册司机开 0% 票，不另付税。正式启用前请税务顾问出具书面意见。'}</p></div>
+  <select style="width:auto" onchange="S.payer.taxMode=this.value;save();renderRuns();toast('已切换 GST/HST 处理方式')"><option value="interline" ${S.payer.taxMode!=='ontop'?'selected':''}>零税率（联运，自有车辆）</option><option value="ontop" ${S.payer.taxMode==='ontop'?'selected':''}>按省税率另付</option></select></div></div>`}
 
 render();
 </script>
