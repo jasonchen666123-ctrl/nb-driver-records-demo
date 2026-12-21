@@ -2470,6 +2470,7 @@ header .logo-l{display:none}:root[data-theme="light"] header .logo-l{display:blo
 const LOGO=document.getElementById('nbLogo').src;
 const PROV=['AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT'];
 const SITES=['Vancouver','Calgary','Edmonton','Toronto','Ottawa','Montréal'];
+const DEF_CODES={Vancouver:'604218',Calgary:'403517',Edmonton:'780634',Toronto:'416925',Ottawa:'613472',Montréal:'514308'};
 const STATUS={pending:['warn','待审核'],active:['ok','在职'],suspended:['err','暂停'],terminated:['gray','离职']};
 const DOCS=[['license','驾照'],['insurance','车辆保险'],['vehicle','车辆登记'],['background','背景调查']];
 const KEY='nb_records_demo_v1';
@@ -2503,13 +2504,13 @@ function seed(){
       docs:{license:{no:'D'+Math.floor(1e6+r()*8e6),exp:addDays(TODAY,exps[i])},insurance:{no:'POL-'+Math.floor(1e5+r()*8e5),exp:addDays(TODAY,exps[(i+3)%14])},vehicle:{no:['ABC 123','FKX 902','LPN 417','BRT 553'][i%4],exp:addDays(TODAY,exps[(i+6)%14]+30)},background:{no:i%5===4?'':'已通过',exp:i%5===4?'':addDays(start,730)}},log:[]};
     log(d,st==='pending'?'司机通过邀请链接提交注册':'档案建立，状态：在职');if(st==='suspended')log(d,'状态改为暂停：保险过期');if(st==='terminated')log(d,'状态改为离职：本人辞职');return d});
   const invites=[{id:'INV-1',name:'David Lee',email:'david.lee@example.com',phone:'(647) 555-0101',site:'Toronto',status:'sent',sent:addDays(TODAY,-2),expires:addDays(TODAY,5)},{id:'INV-2',name:'Emma Wilson',email:'emma.w@example.com',phone:'(902) 555-0199',site:'Ottawa',status:'opened',sent:addDays(TODAY,-4),expires:addDays(TODAY,3)},{id:'INV-3',name:'Ali Khan',email:'ali.khan@example',phone:'(403) 555-0177',site:'Calgary',status:'bounced',sent:addDays(TODAY,-1),expires:addDays(TODAY,6)},{id:'INV-4',name:'Marie Leblanc',email:'marie.l@example.com',phone:'(514) 555-0122',site:'Montréal',status:'expired',sent:addDays(TODAY,-12),expires:addDays(TODAY,-5)},{id:'INV-5',name:'Jin Kim',email:'jin.kim@example.com',phone:'(403) 555-0133',site:'Calgary',status:'registered',sent:addDays(TODAY,-3),expires:addDays(TODAY,4)}];
-  const sites={};SITES.forEach(s=>sites[s]={code:String(100000+Math.floor(r()*900000)),updated:addDays(TODAY,-Math.floor(r()*20)),scans:Math.floor(r()*30)});
+  const sites={};SITES.forEach(s=>sites[s]={code:DEF_CODES[s],updated:addDays(TODAY,-Math.floor(r()*20)),scans:Math.floor(r()*30)});
   return {drivers,invites,changes:[],accounts:{},session:null,tab:'dash',view:null,sites,whitelist:{on:false,phones:[]}};
 }
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.drivers)S=seed();
 function newCode(){return String(100000+Math.floor(Math.random()*900000))}
-if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:newCode(),updated:TODAY,scans:0})}
+if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:DEF_CODES[s],updated:TODAY,scans:0})}
 if(!S.whitelist)S.whitelist={on:false,phones:[]};
 
 const app=document.getElementById('app');

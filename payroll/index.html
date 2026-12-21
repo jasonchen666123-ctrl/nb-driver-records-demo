@@ -2862,7 +2862,8 @@ function qLocal(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4
 const QTODAY=qLocal();
 function qDays(d){return Math.round((new Date(d+'T12:00:00')-new Date(QTODAY+'T12:00:00'))/864e5)}
 function newCode(){return String(100000+Math.floor(Math.random()*900000))}
-if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:newCode(),updated:QTODAY,scans:0})}
+const DEF_CODES={Vancouver:'604218',Calgary:'403517',Edmonton:'780634',Toronto:'416925',Ottawa:'613472',Montréal:'514308'};
+if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:DEF_CODES[s],updated:QTODAY,scans:0})}
 if(!S.whitelist)S.whitelist={on:false,phones:[]};
 const QR_BASE='https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/payroll/?s=';
 function siteSlug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
