@@ -3017,7 +3017,7 @@ function renderVerify(){ensureRoster();const d=regData;d.phase=d.phase||'phone';
   const title={phone:'验证身份',otp:'输入验证码','apply-otp':'不在名单中','apply-form':'提交注册申请',applied:'申请已提交'}[d.phase];
   const fld=(k,l,ph,mode,val)=>`<div class="field" data-k="${k}"><label>${l}</label><input id="v_${k}" ${mode?`inputmode="${mode}"`:''} placeholder="${ph||''}" value="${esc(val||'')}"><div class="msg"></div></div>`;
   let body='';
-  if(d.phase==='phone')body=`<div class="section-t">手机号验证</div>${fld('phone','手机号（公司登记的号码）','(604) 555-1234','tel',d.phone)}
+  if(d.phase==='phone')body=`${d.site?'':`<div class="field" data-k="site0"><label>所属站点</label><select id="v_site0">${SITES.map(s=>`<option>${s}</option>`).join('')}</select></div>`}<div class="section-t">手机号验证</div>${fld('phone','手机号（公司登记的号码）','(604) 555-1234','tel',d.phone)}
     <button class="btn primary" style="width:100%;justify-content:center" id="v_send">下一步</button>
     <p class="muted" style="font-size:12px;margin-top:12px">演示名单号码：647-555-0101、604-555-0199、403-555-0142。输入其他号码可体验名单外申请。</p>`;
   if(d.phase==='otp')body=`<p class="note" style="margin-top:0">验证码已发送到公司登记的手机 ${fmtP(r.phone)} 和邮箱 ${maskEmail(r.email)}</p>
@@ -3030,12 +3030,12 @@ function renderVerify(){ensureRoster();const d=regData;d.phase=d.phase||'phone';
     <div class="field" data-k="site"><label>所属站点</label><select id="v_site">${SITES.map(s=>`<option ${s===d.site?'selected':''}>${s}</option>`).join('')}</select></div>
     <button class="btn primary" style="width:100%;justify-content:center;margin-top:6px" id="v_apply">提交申请</button>`;
   if(d.phase==='applied')body=`<p class="note" style="margin-top:0">申请已提交。站点主管核实后会发邮件通知你，届时重新扫码、输入同一个手机号即可继续注册。</p><p class="muted" style="font-size:13px">演示：到“扫码注册与名单”页面点“核实通过”，再扫码试试。</p>`;
-  app.innerHTML=`<div class="phone"><div class="ph-head"><div class="row"><img src="${LOGO}" alt="" style="height:28px;display:block"><span style="opacity:.85;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase">司机入驻</span></div><h3>${title}</h3><div style="opacity:.85;font-size:13px;margin-top:4px">${esc(d.site)} 站点</div></div>
+  app.innerHTML=`<div class="phone"><div class="ph-head"><div class="row"><img src="${LOGO}" alt="" style="height:28px;display:block"><span style="opacity:.85;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase">司机入驻</span></div><h3>${title}</h3>${d.site?`<div style="opacity:.85;font-size:13px;margin-top:4px">${esc(d.site)} 站点</div>`:''}</div>
     <div class="ph-body">${body}<p class="muted" style="font-size:12px;margin-top:14px">验证码只会发到公司登记的手机和邮箱。NB 不会通过电话或短信索要你的密码或验证码。</p></div></div>`;
   const g=id=>document.getElementById(id);
   app.querySelectorAll('.field input').forEach(i=>i.addEventListener('input',()=>{const fd=i.closest('.field');fd.classList.remove('err');fd.querySelector('.msg').textContent=''}));
   if(g('v_re'))g('v_re').onclick=e=>{e.preventDefault();regData={mode:'qr',site:d.site,phase:'phone',tries:0};renderVerify()};
-  if(g('v_send'))g('v_send').onclick=()=>{const p=rp(g('v_phone').value);
+  if(g('v_send'))g('v_send').onclick=()=>{if(g('v_site0'))d.site=g('v_site0').value;const p=rp(g('v_phone').value);
     if(p.length!==10){setErr({phone:'请填写 10 位手机号'});return}
     if(S.drivers.some(x=>rp(x.phone)===p)){setErr({phone:'该手机号已注册，请登录员工门户或联系站点'});return}
     if(S.requests.some(q=>q.phone===p&&q.status==='pending')){setErr({phone:'你已提交过申请，请等待站点主管核实'});return}
@@ -3064,7 +3064,18 @@ function bulkBtn(){const n=bulkList().length;return n?`<button class="btn dark" 
 function bulkApprove(){const L=bulkList();if(!L.length)return;if(!confirm('将通过 '+L.length+' 位手机和邮箱都已验证、银行账号和 SIN 无重复的司机。银行户名请在首次打款前核对。继续？'))return;
   const t=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   L.forEach(d=>{d.status='active';if('startDate' in d&&!d.startDate)d.startDate=t;qlog(d,'批量审核通过（名单内、已验证、无重复）')});save();toast('已批量通过 '+L.length+' 位');render()}
-(function(){const _rr=renderRegister;renderRegister=function(){_rr.apply(this,arguments);if(regData.mode==='qr'&&regData.verified){const e=document.getElementById('r_email');if(e&&regData.rosterId){e.value=regData.email;e.readOnly=true;e.style.opacity=.7}}}})();
+function renderInviteOtp(){const d=regData;if(!d.smsOtp){d.smsOtp=newCode();d.tries=0}
+  app.innerHTML=`<div class="phone"><div class="ph-head"><div class="row"><img src="${LOGO}" alt="" style="height:28px;display:block"><span style="opacity:.85;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase">司机入驻</span></div><h3>验证手机</h3></div>
+    <div class="ph-body"><p class="note" style="margin-top:0">验证码已发送到邀请里登记的手机 ${fmtP(d.phone)}</p>
+    <div class="field" data-k="sms"><label>短信验证码 <span style="color:var(--green)">（演示：${d.smsOtp}）</span></label><input id="v_sms" inputmode="numeric" placeholder="6 位数字"><div class="msg"></div></div>
+    <button class="btn primary" style="width:100%;justify-content:center" id="v_ok">验证并继续</button>
+    <p class="muted" style="font-size:12px;margin-top:14px">号码不对？请联系站点主管重新发邀请。NB 不会向你索要验证码。</p></div></div>`;
+  document.getElementById('v_sms').oninput=()=>setErr({sms:''});
+  document.getElementById('v_ok').onclick=()=>{if(d.tries>=5){setErr({sms:'尝试次数过多，请 15 分钟后再试'});return}if(document.getElementById('v_sms').value.trim()!==d.smsOtp){d.tries++;setErr({sms:'短信验证码不正确'});return}d.phoneOk=true;d.smsOtp=null;save();renderRegister()}}
+(function(){const _rr=renderRegister;renderRegister=function(){
+  if(regData.invite&&!regData.phoneOk){renderInviteOtp();return}
+  if(!regData.invite&&regData.mode!=='qr'){regData={mode:'qr',site:'',phase:'phone',tries:0};renderVerify();return}
+  _rr.apply(this,arguments);if(regData.invite&&regData.phoneOk){const ph=document.getElementById('r_phone');if(ph){ph.value=regData.phone;ph.readOnly=true;ph.style.opacity=.7}}if(regData.mode==='qr'&&regData.verified){const e=document.getElementById('r_email');if(e&&regData.rosterId){e.value=regData.email;e.readOnly=true;e.style.opacity=.7}}}})();
 
 render();
 </script>
