@@ -2566,7 +2566,7 @@ function renderRegister(){
   if(regData.mode==='qr'&&!regData.verified){renderVerify();return}
   const f=(k,l,ph='',type='text')=>`<div class="field" data-k="${k}"><label>${l}</label><input id="r_${k}" type="${type}" placeholder="${ph}" value="${esc(regData[k]||'')}"><div class="msg"></div></div>`;
   let body='';
-  if(regStep===1)body=`<div class="section-t">基本信息</div>${f('last','姓 Last name（与 SIN 一致）','Chen')}${f('first','名 First name','Wei')}${regData.mode==='qr'?`<div style="margin-bottom:16px"><label>手机（已验证 · ${esc(regData.site)} 站点扫码）</label><input value="${esc(regData.phone)}" readonly style="opacity:.7"></div>`:f('phone','手机','(416) 555-1234','tel')}${f('email','邮箱','name@example.com','email')}
+  if(regStep===1)body=`<div class="section-t">基本信息</div><div class="note" style="margin-bottom:14px"><b>请填写法定姓名（Legal name）</b>：必须与 SIN 卡、驾照上的拼写完全一致，不要填英文名、昵称或常用名。税单和银行打款都按这个名字，填错会导致打款失败或税单作废。</div>${f('last','法定姓 Legal last name','如 CHEN')}${f('first','法定名 Legal first name（含中间名）','如 WEI MING')}${regData.mode==='qr'?`<div style="margin-bottom:16px"><label>手机（已验证 · ${esc(regData.site)} 站点扫码）</label><input value="${esc(regData.phone)}" readonly style="opacity:.7"></div>`:f('phone','手机','(416) 555-1234','tel')}${f('email','邮箱','name@example.com','email')}
     <div class="section-t">税务信息（T4A 需要）</div>${f('sin','SIN 社会保险号','9 位数字')}${f('gst','GST/HST 号（如已注册，选填）','123456789RT0001')}`;
   if(regStep===2)body=`<div class="section-t">邮寄地址（印在 T4A 上）</div>${f('addr','街道地址','123 Main St')}${f('city','城市','Toronto')}
     <div class="field" data-k="prov"><label>省份</label><select id="r_prov">${PROV.map(p=>`<option ${regData.prov===p||(!regData.prov&&p==='ON')?'selected':''}>${p}</option>`).join('')}</select><div class="msg"></div></div>${f('postal','邮编','M5V 2T6')}`;
@@ -2593,7 +2593,7 @@ function renderRegister(){
   };
 }
 function validateStep(step,d){const e={};
-  if(step===1){if(!d.last)e.last='请填写姓';if(!d.first)e.first='请填写名';if(!/^\D*(\d\D*){10}$/.test(d.phone||''))e.phone='请填写 10 位电话';if(!/^\S+@\S+\.\S+$/.test(d.email||''))e.email='邮箱格式不正确';
+  if(step===1){const nm=/^[A-Za-zÀ-ÿ\u4e00-\u9fa5][A-Za-zÀ-ÿ\u4e00-\u9fa5 '\-.]*$/;if(!d.last)e.last='请填写法定姓';else if(!nm.test(d.last))e.last='只能包含字母，不能有数字或符号';if(!d.first)e.first='请填写法定名';else if(!nm.test(d.first))e.first='只能包含字母，不能有数字或符号';if(!/^\D*(\d\D*){10}$/.test(d.phone||''))e.phone='请填写 10 位电话';if(!/^\S+@\S+\.\S+$/.test(d.email||''))e.email='邮箱格式不正确';
     if(!sinValid(d.sin))e.sin='SIN 无效（需 9 位且通过校验）';else if(S.drivers.some(x=>x.sin===d.sin.replace(/\D/g,'')))e.sin='该 SIN 已注册，请联系站点';
     if(d.gst&&!/^\d{9}RT\d{4}$/i.test(d.gst.replace(/\s/g,'')))e.gst='格式应为 9 位数字 + RT + 4 位'}
   if(step===2){if(!d.addr)e.addr='请填写地址';if(!d.city)e.city='请填写城市';if(!/^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test(d.postal||''))e.postal='邮编格式如 M5V 2T6'}
@@ -2632,7 +2632,7 @@ function renderDrivers(){
     ['Park','Jin',makeSin(r),'','6045550188','jin@example','77 Oak St','Vancouver','BC','V6H2Z9','001','5678','4441234'],
     ['Wilson','Emma',S.drivers[0].sin,'','9025550199','emma@example.com','3 Spring Rd','Halifax','NS','B3J 1A1','002','56789','3331234']])};
 }
-const DRV_COLS=['姓 Last','名 First','SIN','GST号','电话','邮箱','地址','城市','省','邮编','Institution','Transit','账号'];
+const DRV_COLS=['法定姓 Legal last name','法定名 Legal first name','SIN','GST号','电话','邮箱','地址','城市','省','邮编','Institution','Transit','账号'];
 let pendingImport=[];
 function previewDrvImport(rows){
   const seen=new Set();

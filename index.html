@@ -2569,7 +2569,7 @@ const INV={sent:['info','已发送'],opened:['warn','已打开'],registered:['ok
 function renderInvites(){
   S.invites.forEach(i=>{if(['sent','opened'].includes(i.status)&&i.expires<TODAY)i.status='expired'});
   app.innerHTML=`<div class="card"><h2>邀请司机注册</h2><p class="sub">每人一个专属链接，7 天有效，只能用一次。邮件和短信同时发送。</p>
-    <div class="grid"><div class="field" data-k="name"><label>姓名</label><input id="iv_name" placeholder="David Lee"><div class="msg"></div></div>
+    <div class="grid"><div class="field" data-k="name"><label>法定姓名 Legal name（与 SIN 一致）</label><input id="iv_name" placeholder="David Lee"><div class="msg"></div></div>
     <div class="field" data-k="email"><label>邮箱</label><input id="iv_email" type="email" placeholder="name@example.com"><div class="msg"></div></div>
     <div class="field" data-k="phone"><label>手机</label><input id="iv_phone" placeholder="(604) 555-1234"><div class="msg"></div></div>
     <div><label>站点</label><select id="iv_site">${SITES.map(s=>`<option>${s}</option>`).join('')}</select></div></div>
@@ -2658,7 +2658,7 @@ function renderRegister(){
   let body='';
   if(!inv)body=`<p class="note">司机需要通过邀请链接或站点二维码进入此页面。请到“邀请注册”点“模拟打开链接”，或到“站点二维码”点“模拟扫码”。</p>`;
   else{
-  if(regStep===1)body=`<div class="section-t">基本信息</div>${f('last','姓 Last name（与 SIN 一致）','Chen')}${f('first','名 First name','Wei')}${inv.qr?f('email','邮箱','name@example.com','email'):f('email','邮箱（来自邀请，不可改）','','email',true)}${inv.qr?`<div><label>手机（已验证）</label><input value="${esc(regData.phone)}" readonly style="opacity:.7"></div>`:f('phone','手机','(604) 555-1234','tel')}
+  if(regStep===1)body=`<div class="section-t">基本信息</div><div class="note" style="margin-bottom:14px"><b>请填写法定姓名（Legal name）</b>：必须与 SIN 卡、驾照上的拼写完全一致，不要填英文名、昵称或常用名。税单和银行打款都按这个名字，填错会导致打款失败或税单作废。</div>${f('last','法定姓 Legal last name','如 CHEN')}${f('first','法定名 Legal first name（含中间名）','如 WEI MING')}${inv.qr?f('email','邮箱','name@example.com','email'):f('email','邮箱（来自邀请，不可改）','','email',true)}${inv.qr?`<div><label>手机（已验证）</label><input value="${esc(regData.phone)}" readonly style="opacity:.7"></div>`:f('phone','手机','(604) 555-1234','tel')}
     <div class="section-t">税务信息</div>${f('sin','SIN 社会保险号','9 位数字')}${f('gst','GST/HST 号（如已注册，选填）','123456789RT0001')}`;
   if(regStep===2)body=`<div class="section-t">邮寄地址</div>${f('addr','街道地址','123 Main St')}${f('city','城市','Vancouver')}
     <div class="field" data-k="prov"><label>省份</label><select id="r_prov">${PROV.map(p=>`<option ${(regData.prov||'BC')===p?'selected':''}>${p}</option>`).join('')}</select><div class="msg"></div></div>${f('postal','邮编','V6X 1A1')}`;
@@ -2688,7 +2688,7 @@ function renderRegister(){
     log(d,inv.qr?'司机扫描 '+d.site+' 站点二维码提交注册（手机已验证）':'司机通过邀请链接提交注册','司机本人');S.drivers.push(d);if(!inv.qr)inv.status='registered';save();regData={};regStep=1;toast('注册已提交：'+d.id);go('records',d.id)};
 }
 function validateStep(step,d){const e={};
-  if(step===1){e.last=d.last?'':'请填写姓';e.first=d.first?'':'请填写名';e.phone=/^\D*(\d\D*){10}$/.test(d.phone||'')?'':'请填写 10 位电话';if(d.mode==='qr')e.email=/^\S+@\S+\.\S+$/.test(d.email||'')?(S.drivers.some(x=>x.email.toLowerCase()===d.email.toLowerCase())?'该邮箱已有档案':''):'邮箱格式不正确';
+  if(step===1){const nm=/^[A-Za-zÀ-ÿ\u4e00-\u9fa5][A-Za-zÀ-ÿ\u4e00-\u9fa5 '\-.]*$/;e.last=!d.last?'请填写法定姓':(nm.test(d.last)?'':'只能包含字母，不能有数字或符号');e.first=!d.first?'请填写法定名':(nm.test(d.first)?'':'只能包含字母，不能有数字或符号');e.phone=/^\D*(\d\D*){10}$/.test(d.phone||'')?'':'请填写 10 位电话';if(d.mode==='qr')e.email=/^\S+@\S+\.\S+$/.test(d.email||'')?(S.drivers.some(x=>x.email.toLowerCase()===d.email.toLowerCase())?'该邮箱已有档案':''):'邮箱格式不正确';
     e.sin=!sinValid(d.sin)?'SIN 无效（需 9 位且通过校验）':(S.drivers.some(x=>x.sin===d.sin.replace(/\D/g,''))?'该 SIN 已有档案，请联系站点':'');
     e.gst=d.gst&&!/^\d{9}RT\d{4}$/i.test(d.gst.replace(/\s/g,''))?'格式应为 9 位数字 + RT + 4 位':''}
   if(step===2){e.addr=d.addr?'':'请填写地址';e.city=d.city?'':'请填写城市';e.postal=/^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test(d.postal||'')?'':'邮编格式如 V6X 1A1'}
@@ -2717,7 +2717,7 @@ function renderRecords(){if(S.view&&drv(S.view)){renderDetail(drv(S.view));retur
   g('dl_tpl').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([IMP_COLS]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'drivers');XLSX.writeFile(wb,'NB_司机档案导入模板.xlsx')};
   g('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'array'});previewImport(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}).slice(1).filter(r=>r.some(c=>String(c).trim())))};rd.readAsArrayBuffer(f)};
 }
-const IMP_COLS=['姓 Last','名 First','站点','手机','邮箱','地址','城市','省','邮编','SIN','GST号','Institution','Transit','账号','驾照号','驾照到期(YYYY-MM-DD)','车牌','保险到期(YYYY-MM-DD)','入职日期(YYYY-MM-DD)'];
+const IMP_COLS=['法定姓 Legal last name','法定名 Legal first name','站点','手机','邮箱','地址','城市','省','邮编','SIN','GST号','Institution','Transit','账号','驾照号','驾照到期(YYYY-MM-DD)','车牌','保险到期(YYYY-MM-DD)','入职日期(YYYY-MM-DD)'];
 let pend=[];
 function previewImport(rows){const seen=new Set();
   pend=rows.map((r,i)=>{const c=k=>String(r[k]??'').trim();const d={last:c(0),first:c(1),site:SITES.find(s=>s.toLowerCase()===c(2).toLowerCase())||'',phone:c(3),email:c(4),addr:c(5),city:c(6),prov:c(7).toUpperCase(),postal:c(8).toUpperCase(),sin:c(9).replace(/\D/g,''),gst:c(10),inst:c(11).padStart(3,'0'),transit:c(12),acct:c(13),licNo:c(14),licExp:c(15),plate:c(16),insExp:c(17),startDate:c(18)};
@@ -2743,8 +2743,8 @@ function renderDetail(d){
     <div style="opacity:.85">${esc(d.phone)} · ${esc(d.email)}</div></div><div class="right"><span class="pill ${STATUS[d.status][0]}" style="font-size:13px">${STATUS[d.status][1]}</span><div style="opacity:.8;font-size:13px;margin-top:8px">入职 ${d.startDate||'—'}</div></div></div></div>
   ${d.status==='pending'?`<div class="card" style="border-color:var(--warn)"><h2>注册审核 ${d.source==='qr'?'<span class="pill warn">扫码注册</span>':'<span class="pill info">邀请注册</span>'}</h2><p class="sub">${d.source==='qr'?'公开二维码注册：请站点主管当面核对本人与驾照，确认是你们的司机后再激活。':'核对驾照照片、保险单、void cheque 与填写信息一致后激活。'}</p><div class="row"><button class="btn" onclick="setStatus('${d.id}','terminated','注册未通过审核')">不通过</button><button class="btn dark" onclick="setStatus('${d.id}','active','审核通过，激活档案')">审核通过</button></div></div>`:''}
   ${chg.map(x=>`<div class="card" style="border-color:var(--green)"><h2>银行账户变更待核实</h2><p class="sub">${x.created} 由司机在员工门户提交。请先电话联系本人 ${esc(d.phone)} 核实。</p><p class="mono">${x.old} → <b>${x.nw.inst}-${x.nw.transit}-${x.nw.acct}</b></p><div class="row"><button class="btn" onclick="decideChange('${x.id}',false)">驳回</button><button class="btn dark" onclick="decideChange('${x.id}',true)">已核实，批准</button></div></div>`).join('')}
-  <div class="card">${secHead('basic','基本信息')}<div style="margin-top:12px">${editSec==='basic'?`<div class="grid">${inp('last','姓')}${inp('first','名')}${inp('phone','手机')}${inp('email','邮箱')}${inp('addr','街道地址')}${inp('city','城市')}<div><label>省份</label><select id="e_prov">${PROV.map(p=>`<option ${d.prov===p?'selected':''}>${p}</option>`).join('')}</select></div>${inp('postal','邮编')}<div><label>站点</label><select id="e_site">${SITES.map(s=>`<option ${d.site===s?'selected':''}>${s}</option>`).join('')}</select></div>${inp('startDate','入职日期','date')}</div>`
-    :`<div class="kv">${ro('姓名',esc(d.last)+', '+esc(d.first))}${ro('手机',esc(d.phone),1)}${ro('邮箱',esc(d.email))}${ro('地址',esc(d.addr)+', '+esc(d.city)+', '+d.prov+' '+esc(d.postal))}${ro('站点',esc(d.site))}${ro('入职日期',d.startDate,1)}${ro('合同签署',d.contract,1)}${ro('电子税单',d.econsent?'已同意':'邮寄纸质')}</div>`}</div></div>
+  <div class="card">${secHead('basic','基本信息')}<div style="margin-top:12px">${editSec==='basic'?`<div class="grid">${inp('last','法定姓 Legal last name')}${inp('first','法定名 Legal first name')}${inp('phone','手机')}${inp('email','邮箱')}${inp('addr','街道地址')}${inp('city','城市')}<div><label>省份</label><select id="e_prov">${PROV.map(p=>`<option ${d.prov===p?'selected':''}>${p}</option>`).join('')}</select></div>${inp('postal','邮编')}<div><label>站点</label><select id="e_site">${SITES.map(s=>`<option ${d.site===s?'selected':''}>${s}</option>`).join('')}</select></div>${inp('startDate','入职日期','date')}</div>`
+    :`<div class="kv">${ro('法定姓名 Legal name',esc(d.last)+', '+esc(d.first))}${ro('手机',esc(d.phone),1)}${ro('邮箱',esc(d.email))}${ro('地址',esc(d.addr)+', '+esc(d.city)+', '+d.prov+' '+esc(d.postal))}${ro('站点',esc(d.site))}${ro('入职日期',d.startDate,1)}${ro('合同签署',d.contract,1)}${ro('电子税单',d.econsent?'已同意':'邮寄纸质')}</div>`}</div></div>
   <div class="card">${secHead('docs','证件与资质','到期前 30 天自动出现在总览待办')}
     ${DOCS.map(([k,l])=>{const x=d.docs[k]||{};return editSec==='docs'?`<div class="docrow"><b>${l}</b><div><label>号码/结果</label><input id="dn_${k}" value="${esc(x.no||'')}"></div><div><label>到期日</label><input id="dx_${k}" type="date" value="${x.exp||''}"></div><span></span></div>`:`<div class="docrow"><b>${l}</b><span class="mono">${esc(x.no||'—')}</span><span>${expPill(x.exp)}</span><span class="muted" style="font-size:12px">${x.exp?'':'待补充'}</span></div>`}).join('')}</div>
   <div class="card">${secHead('tax','税务与银行（限财务）',showSens?'':'敏感信息默认隐藏，查看会记录在操作日志')}<div style="margin-top:12px">
