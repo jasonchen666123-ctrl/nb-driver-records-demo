@@ -2470,7 +2470,7 @@ header .logo-l{display:none}:root[data-theme="light"] header .logo-l{display:blo
 </header>
 <nav id="nav">
   <button data-tab="dash" class="active">总览</button>
-  <button data-tab="qr">站点二维码</button>
+  <button data-tab="qr">扫码注册与名单</button>
   <button data-tab="register">司机注册（司机端）</button>
   <button data-tab="drivers">司机管理</button>
   <button data-tab="runs">结算批次</button>
@@ -2589,7 +2589,7 @@ function renderRegister(){
     if(Object.keys(errs).length)return;
     if(regStep<3){regStep++;renderRegister();return}
     const d={id:nextId(),last:regData.last,first:regData.first,sin:regData.sin.replace(/\D/g,''),gst:regData.gst||'',phone:regData.phone,email:regData.email,addr:regData.addr,city:regData.city,prov:regData.prov,postal:regData.postal.toUpperCase(),inst:regData.inst,transit:regData.transit,acct:regData.acct,status:'pending',source:regData.mode==='qr'?'qr':'',site:regData.site||'',econsent:!!regData.econsent,created:new Date().toISOString().slice(0,10)};
-    S.drivers.push(d);save();regData={};regStep=1;toast('注册已提交，等待审核：'+d.id);S.tab='drivers';render();
+    S.drivers.push(d);if(regData.mode==='qr')markRoster(d);save();regData={};regStep=1;toast('注册已提交，等待审核：'+d.id);S.tab='drivers';render();
   };
 }
 function validateStep(step,d){const e={};
@@ -2614,10 +2614,10 @@ function renderDrivers(){
     <div id="imp_result"></div></div>
   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">
     <div><h2>司机列表</h2><p class="sub" style="margin:0">共 ${S.drivers.length} 人 · 待审核 ${pend}</p></div>
-    <div class="row"><input id="dq" placeholder="搜索编号 / 姓名 / 城市" style="width:200px" value="${esc(drvQ)}">
+    <div class="row">${bulkBtn()}<input id="dq" placeholder="搜索编号 / 姓名 / 城市" style="width:200px" value="${esc(drvQ)}">
     <select id="df" style="width:auto"><option value="all">全部状态</option><option value="pending" ${drvFilter==='pending'?'selected':''}>待审核</option><option value="active" ${drvFilter==='active'?'selected':''}>在职</option></select></div></div>
     <div class="tbl-wrap"><table><tr><th>编号</th><th>姓名</th><th>SIN</th><th>城市</th><th>银行</th><th>GST</th><th>电子税单</th><th>状态</th><th></th></tr>
-    ${list.map(d=>`<tr><td class="mono">${d.id}</td><td>${esc(d.last)}, ${esc(d.first)}${d.source==='qr'?' <span class="pill info">扫码 · '+esc(d.site)+'</span>':''}</td><td class="mono">${maskSin(d.sin)}</td><td>${esc(d.city)}, ${d.prov}</td><td class="mono">${d.inst}-${d.transit}-***${d.acct.slice(-3)}</td><td>${d.gst?'<span class="pill info">已注册</span>':'<span class="muted">—</span>'}</td><td>${d.econsent?'✓':'<span class="muted">邮寄</span>'}</td>
+    ${list.map(d=>`<tr><td class="mono">${d.id}</td><td>${esc(d.last)}, ${esc(d.first)}${srcTag(d)}</td><td class="mono">${maskSin(d.sin)}</td><td>${esc(d.city)}, ${d.prov}</td><td class="mono">${d.inst}-${d.transit}-***${d.acct.slice(-3)}</td><td>${d.gst?'<span class="pill info">已注册</span>':'<span class="muted">—</span>'}</td><td>${d.econsent?'✓':'<span class="muted">邮寄</span>'}</td>
       <td>${d.status==='active'?'<span class="pill ok">在职</span>':'<span class="pill warn">待审核</span>'}</td>
       <td class="right">${d.status==='pending'?`<button class="btn sm primary" onclick="approveDrv('${d.id}')">审核通过</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">无结果</td></tr>'}
     </table></div></div>`;
@@ -2968,6 +2968,103 @@ try{const q=new URLSearchParams(location.search).get('s');const st=q&&SITES.find
   const f=[...document.querySelectorAll('#app input:not([readonly]):not([type=checkbox]):not([type=file]),#app select')].filter(x=>x.offsetParent&&!x.disabled);
   const i=f.indexOf(e.target);e.preventDefault();if(i>-1&&i<f.length-1)f[i+1].focus();else e.target.blur()});
 })();
+
+/* ===== 名单 + 手机邮箱双重验证 + 名单外申请 ===== */
+function rp(p){return String(p||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'')}
+function fmtP(p){p=rp(p);return p.length===10?'('+p.slice(0,3)+') '+p.slice(3,6)+'-'+p.slice(6):p}
+function maskEmail(e){const [u,d]=String(e).split('@');return (u||'').slice(0,1)+'***@'+(d||'')}
+function nowS(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T',' ')}
+function qlog(d,m,w){if(d.log)d.log.unshift({t:nowS(),who:w||'后台',msg:m})}
+const NAME_RE=/^[A-Za-zÀ-ÿ\u4e00-\u9fa5][A-Za-zÀ-ÿ\u4e00-\u9fa5 '\-.]*$/;
+const DEMO_ROSTER=[['Lee','David','6475550101','david.lee@example.com','Toronto'],['Park','Jin','6045550199','jin.park@example.com','Vancouver'],['Khan','Ali','4035550142','ali.khan@example.com','Calgary'],['Roy','Sophie','5145550166','sophie.roy@example.com','Montréal'],['Wilson','Emma','6135550188','emma.wilson@example.com','Ottawa'],['Tran','Bao','7805550123','bao.tran@example.com','Edmonton']];
+function ensureRoster(){if(!S.roster)S.roster=DEMO_ROSTER.map((r,i)=>({id:'R'+(i+1),last:r[0],first:r[1],phone:r[2],email:r[3],site:r[4],status:'pending',origin:'list'}));if(!S.requests)S.requests=[]}
+function rosterBy(phone){ensureRoster();return S.roster.find(r=>r.phone===rp(phone))}
+let lastImp=null;
+
+function renderQR(){ensureRoster();
+  const R=S.roster,reg=R.filter(r=>r.status==='registered').length,reqs=S.requests.filter(q=>q.status==='pending');
+  app.innerHTML=`<div class="card"><h2>扫码注册与名单</h2><p class="sub">司机扫码后输入手机号。在名单里的：手机和名单邮箱各收一个验证码，验证后填写资料。不在名单里的：验证手机后提交申请，主管核实后加入名单。</p>
+    <div class="stats" style="margin:0"><div class="stat"><div class="n">${R.length}</div><div class="l">名单人数</div></div><div class="stat"><div class="n">${reg}</div><div class="l">已完成注册</div></div><div class="stat"><div class="n">${R.length-reg}</div><div class="l">名单内未注册</div></div><div class="stat"><div class="n" style="color:var(--warn)">${reqs.length}</div><div class="l">名单外申请待核实</div></div></div></div>
+  ${reqs.length?`<div class="card" style="border-color:var(--warn)"><h2>名单外申请（${reqs.length}）</h2><p class="sub">这些人的手机号已验证，但不在名单里。请核实确实在该站点跑单，必要时当面看驾照。</p>${reqs.map(q=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${esc(q.last)}, ${esc(q.first)}</b> <span class="pill gray">${esc(q.site)}</span><div class="mono muted" style="font-size:13px;margin-top:4px">${fmtP(q.phone)} · ${esc(q.email)}</div><div class="muted" style="font-size:12px">提交于 ${q.created}</div></div><div class="row"><button class="btn sm" onclick="decideReq('${q.id}',false)">驳回</button><button class="btn sm dark" onclick="decideReq('${q.id}',true)">核实通过</button></div></div></div>`).join('')}</div>`:''}
+  <div class="card"><div class="row" style="justify-content:space-between"><div><h2>司机名单</h2><p class="sub" style="margin:0">从你们现有系统导出：法定姓、法定名、手机、邮箱、站点。重新导入按手机号合并，不会重复。</p></div>
+    <div class="row"><button class="btn sm" id="rs_tpl">下载名单模板</button><label class="btn sm primary" style="margin:0">导入名单 Excel / CSV<input type="file" id="rs_imp" accept=".xlsx,.xls,.csv" class="hidden"></label></div></div>
+    <div id="rs_res">${lastImp||''}</div>
+    <div class="tbl-wrap" style="margin-top:12px"><table><tr><th>法定姓名</th><th>手机</th><th>邮箱</th><th>站点</th><th>来源</th><th>状态</th></tr>
+    ${R.map(r=>`<tr><td>${esc(r.last)}, ${esc(r.first)}</td><td class="mono">${fmtP(r.phone)}</td><td>${esc(r.email)}</td><td>${esc(r.site)}</td><td>${r.origin==='request'?'<span class="pill warn">名单外加入</span>':'<span class="pill gray">导入</span>'}</td><td>${r.status==='registered'?'<span class="pill ok">已注册</span>':'<span class="pill info">未注册</span>'}</td></tr>`).join('')}</table></div></div>
+  <div class="card"><h2>站点二维码</h2><p class="sub">每个站点贴一张。二维码只是入口，身份靠名单里的手机和邮箱验证。</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${SITES.map(s=>`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center"><b>${s}</b><div style="background:#fff;border-radius:10px;padding:10px;width:150px;height:150px;margin:10px auto" id="qr_${siteSlug(s)}"></div><div class="row" style="justify-content:center"><button class="btn sm" onclick="dlQR('${s}')">下载海报</button><button class="btn sm primary" onclick="simScan('${s}')">模拟扫码</button></div></div>`).join('')}</div></div>`;
+  SITES.forEach(s=>document.getElementById('qr_'+siteSlug(s)).appendChild(qrCanvas(QR_BASE+siteSlug(s),130)));
+  const g=id=>document.getElementById(id);
+  g('rs_tpl').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([['法定姓 Legal last name','法定名 Legal first name','手机','邮箱','站点'],['Lee','David','6475550101','david.lee@example.com','Toronto']]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'roster');XLSX.writeFile(wb,'NB_司机名单模板.xlsx')};
+  g('rs_imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'array'});importRoster(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}).slice(1).filter(r=>r.some(c=>String(c).trim())))};rd.readAsArrayBuffer(f)};
+}
+function importRoster(rows){ensureRoster();let add=0,upd=0;const bad=[],seenP=new Set(),seenE=new Map();
+  rows.forEach((r,i)=>{const c=k=>String(r[k]??'').trim();const v={last:c(0),first:c(1),phone:rp(c(2)),email:c(3).toLowerCase(),site:SITES.find(s=>siteSlug(s)===siteSlug(c(4)))||''};const er=[];
+    if(!v.last||!v.first)er.push('缺法定姓名');else if(!NAME_RE.test(v.last)||!NAME_RE.test(v.first))er.push('姓名含数字或符号');
+    if(v.phone.length!==10)er.push('手机号不是 10 位');else if(seenP.has(v.phone))er.push('文件内手机号重复');
+    if(!/^\S+@\S+\.\S+$/.test(v.email))er.push('邮箱无效');else{const o=seenE.get(v.email)||(S.roster.find(x=>x.email===v.email&&x.phone!==v.phone)||{}).phone;if(o&&o!==v.phone)er.push('邮箱被另一个手机号使用')}
+    if(!v.site)er.push('站点无效');
+    if(er.length){bad.push([i+2,v.last+', '+v.first,er]);return}
+    seenP.add(v.phone);seenE.set(v.email,v.phone);
+    const ex=S.roster.find(x=>x.phone===v.phone);if(ex){if(ex.status!=='registered'){Object.assign(ex,v);upd++}}else{S.roster.push({id:'R'+Date.now()+i,...v,status:'pending',origin:'list'});add++}});
+  lastImp=`<div class="row" style="margin-top:12px"><span class="pill ok">新增 ${add}</span><span class="pill info">更新 ${upd}</span><span class="pill ${bad.length?'err':'gray'}">有错误 ${bad.length} 行（未导入）</span></div>${bad.length?`<div class="tbl-wrap" style="margin-top:8px"><table><tr><th>行</th><th>姓名</th><th>问题</th></tr>${bad.map(b=>`<tr><td>${b[0]}</td><td>${esc(b[1])}</td><td>${b[2].map(m=>`<span class="pill err">${m}</span>`).join(' ')}</td></tr>`).join('')}</table></div>`:''}`;
+  save();renderQR();toast('名单已导入')}
+function decideReq(id,ok){ensureRoster();const q=S.requests.find(x=>x.id===id);q.status=ok?'approved':'rejected';
+  if(ok)S.roster.push({id:'R'+Date.now(),last:q.last,first:q.first,phone:q.phone,email:q.email,site:q.site,status:'pending',origin:'request'});
+  save();renderQR();toast(ok?'已加入名单，已给司机发邮件通知':'已驳回，已通知司机联系站点')}
+
+function renderVerify(){ensureRoster();const d=regData;d.phase=d.phase||'phone';d.tries=d.tries||0;const r=d.rosterId?S.roster.find(x=>x.id===d.rosterId):null;
+  const title={phone:'验证身份',otp:'输入验证码','apply-otp':'不在名单中','apply-form':'提交注册申请',applied:'申请已提交'}[d.phase];
+  const fld=(k,l,ph,mode,val)=>`<div class="field" data-k="${k}"><label>${l}</label><input id="v_${k}" ${mode?`inputmode="${mode}"`:''} placeholder="${ph||''}" value="${esc(val||'')}"><div class="msg"></div></div>`;
+  let body='';
+  if(d.phase==='phone')body=`<div class="section-t">手机号验证</div>${fld('phone','手机号（公司登记的号码）','(604) 555-1234','tel',d.phone)}
+    <button class="btn primary" style="width:100%;justify-content:center" id="v_send">下一步</button>
+    <p class="muted" style="font-size:12px;margin-top:12px">演示名单号码：647-555-0101、604-555-0199、403-555-0142。输入其他号码可体验名单外申请。</p>`;
+  if(d.phase==='otp')body=`<p class="note" style="margin-top:0">验证码已发送到公司登记的手机 ${fmtP(r.phone)} 和邮箱 ${maskEmail(r.email)}</p>
+    ${fld('sms','短信验证码 <span style="color:var(--green)">（演示：'+d.smsOtp+'）</span>','6 位数字','numeric')}${fld('mail','邮件验证码 <span style="color:var(--green)">（演示：'+d.mailOtp+'）</span>','6 位数字','numeric')}
+    <button class="btn primary" style="width:100%;justify-content:center" id="v_go">验证并继续</button><p style="text-align:center;font-size:13px"><a href="#" id="v_re" style="color:var(--green)">不是这个号码？重新输入</a></p>`;
+  if(d.phase==='apply-otp')body=`<p class="note" style="margin-top:0">${fmtP(d.phone)} 不在 NB 司机名单中。如果你是新加入的司机，验证手机后可以提交注册申请，由站点主管核实。</p>
+    ${fld('sms','短信验证码 <span style="color:var(--green)">（演示：'+d.smsOtp+'）</span>','6 位数字','numeric')}<button class="btn primary" style="width:100%;justify-content:center" id="v_go2">验证手机</button><p style="text-align:center;font-size:13px"><a href="#" id="v_re" style="color:var(--green)">号码输错了？重新输入</a></p>`;
+  if(d.phase==='apply-form')body=`<div class="note" style="margin:0 0 14px"><b>请填写法定姓名（Legal name）</b>：与 SIN 卡、驾照上的拼写完全一致，不要填英文名或昵称。</div>
+    ${fld('last','法定姓 Legal last name','如 CHEN','',d.last)}${fld('first','法定名 Legal first name（含中间名）','如 WEI MING','',d.first)}${fld('email','邮箱','name@example.com','email',d.email)}
+    <div class="field" data-k="site"><label>所属站点</label><select id="v_site">${SITES.map(s=>`<option ${s===d.site?'selected':''}>${s}</option>`).join('')}</select></div>
+    <button class="btn primary" style="width:100%;justify-content:center;margin-top:6px" id="v_apply">提交申请</button>`;
+  if(d.phase==='applied')body=`<p class="note" style="margin-top:0">申请已提交。站点主管核实后会发邮件通知你，届时重新扫码、输入同一个手机号即可继续注册。</p><p class="muted" style="font-size:13px">演示：到“扫码注册与名单”页面点“核实通过”，再扫码试试。</p>`;
+  app.innerHTML=`<div class="phone"><div class="ph-head"><div class="row"><img src="${LOGO}" alt="" style="height:28px;display:block"><span style="opacity:.85;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase">司机入驻</span></div><h3>${title}</h3><div style="opacity:.85;font-size:13px;margin-top:4px">${esc(d.site)} 站点</div></div>
+    <div class="ph-body">${body}<p class="muted" style="font-size:12px;margin-top:14px">验证码只会发到公司登记的手机和邮箱。NB 不会通过电话或短信索要你的密码或验证码。</p></div></div>`;
+  const g=id=>document.getElementById(id);
+  app.querySelectorAll('.field input').forEach(i=>i.addEventListener('input',()=>{const fd=i.closest('.field');fd.classList.remove('err');fd.querySelector('.msg').textContent=''}));
+  if(g('v_re'))g('v_re').onclick=e=>{e.preventDefault();regData={mode:'qr',site:d.site,phase:'phone',tries:0};renderVerify()};
+  if(g('v_send'))g('v_send').onclick=()=>{const p=rp(g('v_phone').value);
+    if(p.length!==10){setErr({phone:'请填写 10 位手机号'});return}
+    if(S.drivers.some(x=>rp(x.phone)===p)){setErr({phone:'该手机号已注册，请登录员工门户或联系站点'});return}
+    if(S.requests.some(q=>q.phone===p&&q.status==='pending')){setErr({phone:'你已提交过申请，请等待站点主管核实'});return}
+    const rr=rosterBy(p);d.phone=fmtP(p);d.smsOtp=newCode();
+    if(rr){d.rosterId=rr.id;d.mailOtp=newCode();d.phase='otp'}else{d.rosterId=null;d.phase='apply-otp'}save();renderVerify();toast('验证码已发送')};
+  if(g('v_go'))g('v_go').onclick=()=>{if(d.tries>=5){setErr({sms:'尝试次数过多，请 15 分钟后再试'});return}
+    const e={sms:g('v_sms').value.trim()===d.smsOtp?'':'短信验证码不正确',mail:g('v_mail').value.trim()===d.mailOtp?'':'邮件验证码不正确'};
+    if(e.sms||e.mail){d.tries++;setErr(e);return}
+    Object.assign(d,{verified:true,smsOtp:null,mailOtp:null,last:r.last,first:r.first,email:r.email,site:r.site||d.site});save();renderRegister()};
+  if(g('v_go2'))g('v_go2').onclick=()=>{if(d.tries>=5){setErr({sms:'尝试次数过多，请 15 分钟后再试'});return}
+    if(g('v_sms').value.trim()!==d.smsOtp){d.tries++;setErr({sms:'短信验证码不正确'});return}d.phase='apply-form';d.smsOtp=null;save();renderVerify()};
+  if(g('v_apply'))g('v_apply').onclick=()=>{const v={last:g('v_last').value.trim(),first:g('v_first').value.trim(),email:g('v_email').value.trim().toLowerCase(),site:g('v_site').value};
+    const e={last:!v.last?'请填写法定姓':(NAME_RE.test(v.last)?'':'只能包含字母，不能有数字或符号'),first:!v.first?'请填写法定名':(NAME_RE.test(v.first)?'':'只能包含字母，不能有数字或符号'),
+      email:!/^\S+@\S+\.\S+$/.test(v.email)?'邮箱格式不正确':((S.roster.some(x=>x.email===v.email)||S.drivers.some(x=>(x.email||'').toLowerCase()===v.email))?'该邮箱已被其他司机使用':'')};
+    setErr(e);if(Object.values(e).some(Boolean))return;
+    S.requests.push({id:'Q'+Date.now(),phone:rp(d.phone),...v,status:'pending',created:nowS()});Object.assign(d,v,{phase:'applied'});save();renderVerify()};
+}
+function markRoster(d){const r=rosterBy(d.phone);if(!r)return;r.status='registered';d.source=r.origin==='request'?'request':'roster';d.verified=true;
+  if(r.last.toLowerCase()!==String(d.last).toLowerCase()||r.first.toLowerCase()!==String(d.first).toLowerCase())d.nameChanged=true;
+  qlog(d,d.source==='roster'?'按名单验证手机和邮箱后完成注册':'名单外申请经主管核实后完成注册','司机本人');save()}
+function srcTag(d){return d.source==='roster'?' <span class="pill ok">名单内 · 手机邮箱已验证</span>':d.source==='request'?' <span class="pill warn">名单外加入</span>':d.source==='qr'?' <span class="pill info">扫码</span>':''}
+function srcNote(d){let t=d.source==='roster'?'手机和邮箱已按名单验证。核对证件照片后即可通过，也可以在列表里批量通过。':d.source==='request'?'名单外加入：至少当面核对一次驾照，不要批量通过。':d.source==='qr'?'扫码注册：请当面核对本人与驾照。':'核对驾照照片、保险单、void cheque 与填写信息一致后激活。';
+  if(d.nameChanged)t+=' 注意：司机填写的姓名与名单不同，请核对证件。';return t}
+function bulkList(){return S.drivers.filter(d=>d.status==='pending'&&d.source==='roster'&&!d.nameChanged&&!S.drivers.some(o=>o!==d&&((o.acct===d.acct&&o.transit===d.transit)||o.sin===d.sin)))}
+function bulkBtn(){const n=bulkList().length;return n?`<button class="btn dark" onclick="bulkApprove()">批量通过已验证（${n}）</button>`:''}
+function bulkApprove(){const L=bulkList();if(!L.length)return;if(!confirm('将通过 '+L.length+' 位手机和邮箱都已验证、银行账号和 SIN 无重复的司机。银行户名请在首次打款前核对。继续？'))return;
+  const t=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  L.forEach(d=>{d.status='active';if('startDate' in d&&!d.startDate)d.startDate=t;qlog(d,'批量审核通过（名单内、已验证、无重复）')});save();toast('已批量通过 '+L.length+' 位');render()}
+(function(){const _rr=renderRegister;renderRegister=function(){_rr.apply(this,arguments);if(regData.mode==='qr'&&regData.verified){const e=document.getElementById('r_email');if(e&&regData.rosterId){e.value=regData.email;e.readOnly=true;e.style.opacity=.7}}}})();
 
 render();
 </script>
