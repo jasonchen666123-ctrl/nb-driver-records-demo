@@ -3170,6 +3170,65 @@ function taxNote(){return S.payer.taxMode==='ontop'?'已注册 GST/HST 的司机
 function taxCard(){return `<div class="card"><div class="row" style="justify-content:space-between"><div><h2>GST/HST 处理方式</h2><p class="sub" style="margin:0">${S.payer.taxMode==='ontop'?'已注册司机按所在省税率另付。':'按联运（interlining）零税率：已注册司机开 0% 票，不另付税。正式启用前请税务顾问出具书面意见。'}</p></div>
   <select style="width:auto" onchange="S.payer.taxMode=this.value;save();renderRuns();toast('已切换 GST/HST 处理方式')"><option value="interline" ${S.payer.taxMode!=='ontop'?'selected':''}>零税率（联运，自有车辆）</option><option value="ontop" ${S.payer.taxMode==='ontop'?'selected':''}>按省税率另付</option></select></div></div>`}
 
+/* ===== Payroll Register 现代版（打印 / 另存 PDF） ===== */
+function exportRegisterPDF(){const run=S.runs.find(x=>x.id===S.selRun);const R=reconcile(run);const P=S.payer;
+  const en=(()=>{try{return localStorage.getItem('nb_lang')==='en'}catch(e){return false}})();const L=(z,e)=>en?e:z;
+  const m=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows=R.rows;const T={};['fees','ded','gst','net'].forEach(k=>T[k]=Math.round(rows.reduce((a,r)=>a+r[k],0)*100)/100);
+  const groups={};rows.forEach(r=>{const g=r.d.site||r.d.city||'—';(groups[g]=groups[g]||[]).push(r)});
+  const gl=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));const mx=Math.max(...gl.map(([,v])=>v.reduce((a,r)=>a+r.net,0)),1);
+  const bars=gl.map(([g,v])=>{const t=v.reduce((a,r)=>a+r.net,0);return `<div class="bar"><span>${h(g)}</span><div class="track"><div class="fill" style="width:${(t/mx*100).toFixed(1)}%"></div></div><b class="num">${m(Math.round(t*100)/100)}</b></div>`}).join('');
+  let body='';gl.forEach(([g,v])=>{const st={};['fees','ded','gst','net'].forEach(k=>st[k]=Math.round(v.reduce((a,r)=>a+r[k],0)*100)/100);
+    body+=`<tr class="grp"><td colspan="4"><i></i>${h(g)} · ${h(v[0].d.prov||'')} <span>${v.length} ${L('人','drivers')}</span></td><td class="num">${m(st.fees)}</td><td class="num">${st.ded?m(st.ded):'—'}</td><td class="num">${st.gst?m(st.gst):'—'}</td><td class="num">${m(st.net)}</td></tr>`;
+    body+=v.map(r=>`<tr><td class="mono">${r.id}</td><td colspan="2"><b>${h(r.d.last)}, ${h(r.d.first)}</b>${r.net>0&&r.bankOk?'':` <span class="flag">${L('本期不打款','not paid')}</span>`}</td><td class="mono dim">${r.d.inst}-${r.d.transit}-***${String(r.d.acct||'').slice(-3)}</td><td class="num">${m(r.fees)}</td><td class="num ${r.ded?'neg':'dim'}">${r.ded?m(r.ded):'—'}</td><td class="num ${r.gst?'':'dim'}">${r.gst?m(r.gst):'—'}</td><td class="num strong">${m(r.net)}</td></tr>`).join('')});
+  const sig=[L('制表 Prepared by','Prepared by'),L('复核 Reviewed by','Reviewed by'),L('审批 Approved by','Approved by')].map(s=>`<div class="sig"><div class="sl"></div><div class="st">${s}</div><div class="sd">${L('日期 Date：','Date:')}</div></div>`).join('');
+  const tax=S.payer.taxMode==='ontop'?L('已注册司机按省税率另付 GST/HST','GST/HST added at provincial rates for registered drivers'):L('GST/HST 0%（零税率，联运；司机使用自有车辆）','GST/HST 0% (zero-rated, interlining; drivers use own vehicles)');
+  const now=new Date().toLocaleString(en?'en-CA':'zh-CN');
+  const doc=`<!DOCTYPE html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><title>NB_Payroll_Register_${run.id}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+@page{size:Letter landscape;margin:0 0 12mm;@bottom-left{content:"NB Payroll Register · ${run.id} · CONFIDENTIAL";font:7pt 'Source Sans 3',sans-serif;color:#98a1b0;padding-left:12mm}@bottom-right{content:"Page " counter(page) " / " counter(pages);font:7pt 'Source Sans 3',sans-serif;color:#98a1b0;padding-right:12mm}}
+*{box-sizing:border-box}body{margin:0;font:9pt 'Source Sans 3','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;color:#121d33;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{white-space:nowrap}thead{display:table-header-group}tr{page-break-inside:avoid}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3d67ad,#2f4f93);color:#fff;padding:22px 34px 46px}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px}
+.hero:after{content:"";position:absolute;right:-40px;bottom:-60px;width:62%;height:96px;background:linear-gradient(90deg,#6aa65a,#4d8f4c);transform:rotate(-5deg)}
+.hero>*{position:relative;z-index:1}.hrow{display:flex;justify-content:space-between;align-items:center}.hero img{height:40px}
+.chip{display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:3px 10px;font-size:8pt;margin-left:6px}
+.hero h1{font:400 26pt 'Archivo Black','Source Sans 3',sans-serif;margin:16px 0 2px;letter-spacing:-.02em}.hero .sub{opacity:.85}
+.wrap{padding:0 34px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-26px;position:relative;z-index:2}
+.kpis div{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px -10px rgba(15,26,51,.35);border:1px solid #e6ecf3}
+.kpis span{font-size:7.5pt;color:#566279;text-transform:uppercase;letter-spacing:.06em}.kpis b{display:block;font:400 15pt 'Archivo Black','Source Sans 3',sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}.kpis .g b{color:#3b8a3e}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.panel{border:1px solid #e6ecf3;border-radius:12px;padding:12px 14px}.panel h3{margin:0 0 8px;font-size:9pt;color:#2f4f93;text-transform:uppercase;letter-spacing:.08em}
+.bar{display:grid;grid-template-columns:90px 1fr 84px;gap:10px;align-items:center;margin:5px 0;font-size:9pt}
+.track{height:8px;background:#eef2f7;border-radius:8px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3d67ad,#6aa65a);border-radius:8px}
+.ok{display:flex;gap:8px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed #dfe5ed;font-size:8.5pt}.ok i{width:16px;height:16px;border-radius:50%;background:${R.match?'#3b8a3e':'#c2410c'};display:inline-block;color:#fff;font-style:normal;text-align:center;line-height:16px;font-size:9pt}
+table{width:100%;border-collapse:collapse}th{font-size:7pt;color:#566279;text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:6px;border-bottom:1.5px solid #2f4f93}th.num{text-align:right}
+td{padding:4.5px 6px;border-bottom:1px solid #eef1f5}.grp td{background:#f3f6fa;font-weight:700;color:#2f4f93;padding:7px 6px;border-bottom:1px solid #dfe5ed}
+.grp i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#6aa65a;margin-right:7px}.grp span{color:#566279;font-weight:400;margin-left:6px}
+.mono{font-size:8pt;letter-spacing:.02em}.dim{color:#98a1b0}.neg{color:#c2410c}.strong{font-weight:700}.flag{font-size:7pt;color:#c2410c;border:1px solid #f5c4b3;border-radius:999px;padding:0 6px;margin-left:4px}
+.tot td{font-weight:700;font-size:10pt;border-top:2px solid #121d33;border-bottom:0;padding:9px 6px}
+.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:22px;page-break-inside:avoid}.sl{border-bottom:1px solid #121d33;height:24px}.st{font-weight:600;margin-top:4px}.sd{color:#566279;font-size:8pt;margin-top:8px}
+.note{color:#98a1b0;font-size:7.5pt;margin-top:14px}
+</style></head><body>
+<div class="hero"><div class="hrow"><img src="${LOGO}"><div><span class="chip">${run.id}</span><span class="chip">${L('付款日','Pay date')} ${run.payDate}</span></div></div>
+<h1>Payroll Register</h1><div class="sub">${L('司机结算登记表','Driver payroll register')} · ${h(nbName(run.name))} · ${h(P.name)}</div></div>
+<div class="wrap">
+<div class="kpis"><div><span>${L('司机人数','Drivers')}</span><b>${rows.length}</b></div><div><span>${L('服务费合计','Service fees')}</span><b>${m(T.fees)}</b></div><div><span>${L('扣款 / GST/HST','Deductions / GST/HST')}</span><b style="font-size:13pt">${m(T.ded)} / ${m(T.gst)}</b></div><div class="g"><span>${L('实付合计','Net pay')}</span><b>${m(T.net)}</b></div></div>
+<div class="two"><div class="panel"><h3>${L('各站点实付','Net pay by site')}</h3>${bars}<div class="ok"><i>${R.match?'✓':'!'}</i><span>${R.match?L('已与银行文件核对一致：','Reconciled with bank file: ')+R.payable.length+L(' 笔 · ',' payments · ')+m(R.regTotal):L('与银行文件不一致，请勿支付','Does not match bank file. Do not pay.')}</span></div></div>
+<div class="panel"><h3>${L('生成信息','Details')}</h3><div style="line-height:1.8">${h(P.name)}<br><span class="dim">${h(P.addr||'')}${P.city?', '+h(P.city):''} ${h(P.prov||'')} ${h(P.postal||'')}</span><br>${L('生成：','Generated: ')}${now}<br>${tax}<br><span class="dim">NB_EFT_${run.id}_CPA005.txt</span></div></div></div>
+<div class="panel" style="padding:4px 10px 10px;margin-top:14px"><table><thead><tr><th>${L('司机编号','Driver ID')}</th><th colspan="2">${L('法定姓名 Legal name','Legal name')}</th><th>${L('银行账户','Bank account')}</th><th class="num">${L('服务费','Fees')}</th><th class="num">${L('扣款','Deductions')}</th><th class="num">GST/HST</th><th class="num">${L('实付','Net pay')}</th></tr></thead>
+<tbody>${body}<tr class="tot"><td colspan="4">${L('合计','Total')} · ${rows.length} ${L('人','drivers')}</td><td class="num">${m(T.fees)}</td><td class="num">${m(T.ded)}</td><td class="num">${m(T.gst)}</td><td class="num">${m(T.net)}</td></tr></tbody></table></div>
+<div class="sigs">${sig}</div>
+<div class="note">${L('本表含个人财务信息，仅限授权人员查阅。银行账号仅显示末 3 位。T4A box 048 按服务费（不含 GST/HST）计。','Contains personal financial information; authorized staff only. Bank accounts show last 3 digits. T4A box 048 uses service fees excluding GST/HST.')}</div>
+</div></body></html>`;
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){const w=window.open('','_blank');if(w){w.document.write(doc);w.document.close()}}setTimeout(()=>f.remove(),60000)},700)};
+  f.srcdoc=doc;toast(L('已打开打印窗口，选择“另存为 PDF”即可','Print dialog opened. Choose "Save as PDF".'))}
+function nbName(n){try{return window.nbTr?window.nbTr(n):n}catch(e){return n}}
+
 render();
 </script>
 <script>
