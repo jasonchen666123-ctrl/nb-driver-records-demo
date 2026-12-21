@@ -1,10 +1,19 @@
-# NB 员工档案系统 Demo
+# NB 司机系统 Demo
 
-Neighbour Express 司机档案系统的可点击原型，给开发团队当需求样板用。
+Neighbour Express 司机系统的可点击原型，给开发团队当需求样板用。
 
-**在线查看：** https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/
+**在线查看：**
+- 司机结算系统（payroll + 站点二维码注册）：https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/payroll/
+- 员工档案系统：https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/
 
-## 包含的页面
+## 司机结算系统（payroll/）
+
+- 站点二维码：每个站点一个注册二维码和 6 位站点码，可下载海报，可选手机号名单限制
+- 司机注册：扫码 → 手机验证码 → 站点码 → 填写资料 → 后台审核
+- 司机管理、结算批次（Excel 导入金额、审批、导出银行打款文件）、年度 T4A（PDF + CRA XML）
+- 员工门户：工资单、税单、改资料（演示账号 NB-0001，密码 demo1234）
+
+## 员工档案系统（根目录）
 
 - **总览**：待审核注册、30 天内到期的证件、银行账户变更集中在一处
 - **邀请注册**：单个或 Excel 批量发邀请，跟踪状态（已发送、已打开、已注册、已过期、发送失败）
