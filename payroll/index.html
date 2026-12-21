@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>NB 司机结算系统 Demo</title>
 <script>/* qrcode-generator 1.4.4, MIT License, Kazuhiko Arase */
 //---------------------------------------------------------------------
@@ -2434,6 +2434,29 @@ header .logo-l{display:none}:root[data-theme="light"] header .logo-l{display:blo
 .theme button:hover{color:var(--text)}
 ::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 @media(max-width:600px){.demo-tag{display:none}.split{grid-template-columns:1fr!important}header{padding:10px 14px;gap:10px}header h1{display:none}nav{top:57px}main{padding:16px 10px 60px}.card{padding:15px}}
+
+@media(max-width:700px){
+ header{position:relative}
+ header img{height:30px}
+ nav{top:0;padding:0 8px}
+ nav button{padding:12px 10px}
+ body.kb nav{display:none}
+ input,select,textarea{font-size:16px!important;scroll-margin:80px 0 180px}
+ body.kb main{padding-bottom:50vh}
+ .phone{border-radius:18px;box-shadow:none}
+ .phone .ph-body{padding:16px}
+ .grid{grid-template-columns:1fr!important}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat .n{font-size:20px}
+ .btn{min-height:40px}
+ .btn.sm{min-height:34px}
+ .toast{bottom:auto;top:12px;max-width:90vw;text-align:center}
+ th,td{white-space:nowrap}
+ .pnav{display:flex;gap:4px;overflow-x:auto;padding:6px!important}
+ .pnav .btn{width:auto!important;flex:none;margin:0!important}
+ .theme button{width:28px}
+ .big-num{font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -2795,7 +2818,7 @@ function renderPortal(){
     <div class="card"><h2>登录信息</h2><p class="sub" style="margin:0">账号邮箱：${esc(S.accounts[u.id].email)}<br>正式版建议加短信验证码两步验证</p></div>`;
   app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="muted" style="font-size:12px">欢迎回来</div><h2 style="margin:0;font-size:20px">${esc(u.first)} ${esc(u.last)} <span class="muted mono" style="font-size:13px;font-weight:400">${u.id}</span></h2></div><button class="btn sm" onclick="S.session=null;save();pView='home';renderPortal()">退出登录</button></div>
     <div class="grid split" style="grid-template-columns:minmax(160px,200px) 1fr;align-items:start">
-    <div class="card" style="padding:8px">${items.map(([k,ic,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${(pView===k||(k==='pay'&&pView==='stub'))?'background:rgba(114,192,108,.12);color:var(--green);font-weight:700':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div>
+    <div class="card pnav" style="padding:8px">${items.map(([k,ic,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${(pView===k||(k==='pay'&&pView==='stub'))?'background:rgba(114,192,108,.12);color:var(--green);font-weight:700':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div>
     <div>${body}</div></div>`;
   bindPortal(u);
 }
@@ -2902,7 +2925,7 @@ function renderVerify(){
   app.innerHTML=`<div class="phone"><div class="ph-head"><div class="row"><img src="${LOGO}" alt="" style="height:28px;display:block"><span style="opacity:.85;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase">司机入驻</span></div><h3>验证身份</h3><div style="opacity:.85;font-size:13px;margin-top:4px">${esc(d.site)} 站点</div></div>
     <div class="ph-body"><div class="section-t">第 1 步 · 手机验证</div>
     <div class="field" data-k="phone"><label>手机号</label><div class="row" style="flex-wrap:nowrap"><input id="v_phone" type="tel" placeholder="(604) 555-1234" value="${esc(d.phone||'')}" ${d.sent?'readonly style="opacity:.7"':''}><button class="btn" id="v_send" style="flex:none" ${d.sent?'disabled':''}>${d.sent?'已发送':'发送验证码'}</button></div><div class="msg"></div></div>
-    ${d.sent?`<div class="field" data-k="otp"><label>短信验证码</label><input id="v_otp" inputmode="numeric" placeholder="6 位数字"><div class="msg"></div></div>
+    ${d.sent?`<div class="field" data-k="otp"><label>短信验证码 <span style="color:var(--green)">（演示验证码：${d.otp}）</span></label><input id="v_otp" inputmode="numeric" placeholder="6 位数字"><div class="msg"></div></div>
     <div class="section-t">第 2 步 · 站点码</div><div class="field" data-k="code"><label>站点码（向站点主管索取）</label><input id="v_code" inputmode="numeric" placeholder="6 位数字"><div class="msg"></div></div>
     <button class="btn primary" style="width:100%;justify-content:center;margin-top:6px" id="v_go">验证并继续</button>
     <p style="text-align:center;font-size:13px"><a href="#" id="v_re" style="color:var(--green)">换个手机号</a></p>`:''}
@@ -2913,7 +2936,7 @@ function renderVerify(){
     if(dg.length!==10){setErr({phone:'请填写 10 位手机号'});return}
     if(S.drivers.some(x=>(x.phone||'').replace(/\D/g,'')===dg)){setErr({phone:'该手机号已注册，请登录员工门户或联系站点'});return}
     if(S.whitelist.on&&!S.whitelist.phones.includes(dg)){setErr({phone:'该号码不在站点名单中，请联系站点主管'});return}
-    d.phone=p;d.sent=true;d.otp=newCode();save();renderVerify();toast('演示：短信验证码 '+d.otp)};
+    d.phone=p;d.sent=true;d.otp=newCode();save();renderVerify();toast('验证码已发送')};
   if(d.sent){g('v_re').onclick=e=>{e.preventDefault();d.sent=false;d.otp=null;renderVerify()};
     g('v_go').onclick=()=>{if(d.tries>=5){setErr({otp:'尝试次数过多，请 15 分钟后再试'});return}
       const e={otp:g('v_otp').value.trim()===d.otp?'':'验证码不正确',code:g('v_code').value.trim()===S.sites[d.site].code?'':'站点码不正确，请向主管确认'};
@@ -2921,6 +2944,31 @@ function renderVerify(){
 }
 
 try{const q=new URLSearchParams(location.search).get('s');const st=q&&SITES.find(x=>siteSlug(x)===q.toLowerCase());if(st){history.replaceState(null,'',location.pathname);simScan(st)}}catch(e){}
+/* ===== 手机适配：键盘与输入 ===== */
+(function(){
+ const isM=()=>matchMedia('(max-width:700px)').matches;
+ const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=file]),select,textarea');
+ function enh(root){root.querySelectorAll('input').forEach(i=>{if(i.dataset.enh)return;i.dataset.enh=1;const id=i.id||'';
+  if(i.type==='text'&&/(sin|inst|transit|acct|otp|code)/i.test(id))i.inputMode='numeric';
+  if(i.type==='number')i.inputMode='decimal';
+  if(/phone/i.test(id)){i.type='tel';i.autocomplete='tel'}
+  if(/email/i.test(id)){i.autocomplete='email';i.autocapitalize='off';i.spellcheck=false}
+  if(/postal/i.test(id)){i.autocapitalize='characters';i.autocomplete='postal-code'}
+  if(/_addr$/.test(id))i.autocomplete='street-address';
+  if(/_city$/.test(id))i.autocomplete='address-level2';
+  if(/_(first)$/.test(id))i.autocomplete='given-name';
+  if(/_(last)$/.test(id))i.autocomplete='family-name';
+  if(i.type!=='checkbox'&&i.type!=='file')i.enterKeyHint='next'})}
+ enh(document);new MutationObserver(()=>enh(document)).observe(document.getElementById('app'),{childList:true,subtree:true});
+ function reveal(t){if(isM()&&isField(t))t.scrollIntoView({block:'center',behavior:'smooth'})}
+ document.addEventListener('focusin',e=>{if(!isM()||!isField(e.target))return;document.body.classList.add('kb');setTimeout(()=>reveal(e.target),350)});
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('kb')},150));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>reveal(document.activeElement));
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!isField(e.target)||e.target.tagName==='SELECT')return;
+  const f=[...document.querySelectorAll('#app input:not([readonly]):not([type=checkbox]):not([type=file]),#app select')].filter(x=>x.offsetParent&&!x.disabled);
+  const i=f.indexOf(e.target);e.preventDefault();if(i>-1&&i<f.length-1)f[i+1].focus();else e.target.blur()});
+})();
+
 render();
 </script>
 </body>
