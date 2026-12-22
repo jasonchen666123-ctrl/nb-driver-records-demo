@@ -2777,8 +2777,8 @@ function decideChange(cid,ok){const c=S.changes.find(x=>x.id===cid);c.status=ok?
 /* ---------- 员工门户 ---------- */
 function pwHash(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'demo$'+(h>>>0).toString(16)}
 let pView='home',pAuth='login';
-function renderPortal(){const u=S.session?drv(S.session):null;if(!u){renderAuth();return}
-  const items=[['home','首页'],['contracts','我的合同'],['profile','个人资料'],['docs','证件'],['bank','收款账户'],['security','账号安全']];
+function renderPortal(){const u=S.session?drv(S.session):null;if(!u){renderAuth();return}if(wtype(u)==='T4')pView='contracts';
+  const isT4=wtype(u)==='T4';const items=isT4?[['contracts','我的合同']]:[['home','首页'],['contracts','我的合同'],['profile','个人资料'],['docs','证件'],['bank','收款账户'],['security','账号安全']];
   const alerts=DOCS.map(([k,l])=>({l,e:u.docs[k]&&u.docs[k].exp})).filter(x=>x.e&&daysTo(x.e)<=30);
   const pending=S.changes.some(c=>c.driverId===u.id&&c.status==='pending');
   let body='';
@@ -2798,7 +2798,7 @@ function renderPortal(){const u=S.session?drv(S.session):null;if(!u){renderAuth(
   if(pView==='contracts')body=portalContracts(u);
   if(pView==='security')body=`<div class="card"><h2>修改密码</h2><div class="field" data-k="o"><label>当前密码</label><input id="sc_o" type="password"><div class="msg"></div></div><div class="field" data-k="n"><label>新密码（至少 8 位，含数字）</label><input id="sc_n" type="password"><div class="msg"></div></div><button class="btn primary" id="sc_save">更新密码</button></div>`;
   app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="muted" style="font-size:12px">欢迎回来</div><h2 style="margin:0;font-size:20px">${esc(u.first)} ${esc(u.last)}</h2></div><button class="btn sm" onclick="S.session=null;save();pView='home';renderPortal()">退出登录</button></div>
-    <div class="grid split" style="grid-template-columns:minmax(160px,200px) 1fr;align-items:start"><div class="card pnav" style="padding:8px">${items.map(([k,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${pView===k?'background:rgba(114,192,108,.12);color:var(--green)':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div><div>${body}</div></div>`;
+    <div class="grid split" style="grid-template-columns:${isT4?'1fr':'minmax(160px,200px) 1fr'};align-items:start"><div class="card pnav" style="padding:8px;${isT4?'display:none':''}">${items.map(([k,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${pView===k?'background:rgba(114,192,108,.12);color:var(--green)':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div><div>${body}</div></div>`;
   const g=id=>document.getElementById(id);
   app.querySelectorAll('.field input').forEach(i=>i.addEventListener('input',()=>{const fd=i.closest('.field');fd.classList.remove('err');fd.querySelector('.msg').textContent=''}));
   if(g('pf_save'))g('pf_save').onclick=()=>{const v={};['phone','email','addr','city','postal','prov'].forEach(k=>v[k]=g('pf_'+k).value.trim());
