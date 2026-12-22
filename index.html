@@ -3402,6 +3402,11 @@ function selfEdit(id){const c=S.contracts.find(x=>x.driverId===id&&x.status==='s
 autoCountersign=function(id){if(!S.signer.auto)return;contractsOf(id).filter(c=>c.status==='signed'&&!c.selfFilled).forEach(c=>countersign(c,true))};
 function hrCheckCS(cid){const c=S.contracts.find(x=>x.id===cid);const d=drv(c.driverId);if(!confirm('请确认员工填写的职位、站点、入职日期和薪酬无误。确认后以 '+signerFor(d).name+' 的名义会签。继续？'))return;countersign(c,false);log(d,'核对员工填写的信息并会签 '+c.id,(hrUser()||{}).name||'后台');save();toast('已会签');S.tab==='hr'?renderHR():renderContracts()}
 const T4DEMO2=[{last:'Chen',first:'Jamie',city:'Vancouver',prov:'BC',postal:'V6B 1A1',sin:'046454302'},{last:'Brown',first:'Taylor',city:'Calgary',prov:'AB',postal:'T2P 1J9',sin:'130692569'}];
+function ensureT4Demo3(){if(S.t4demo3Init||!S.t4demo2Init)return;if(!S.accounts)S.accounts={};const p={last:'Park',first:'Daniel',city:'Toronto',prov:'ON',postal:'M5V 3L9',sin:'046454310'};
+  if(!S.drivers.some(x=>x.first===p.first&&x.last===p.last)){const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+    const d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:'88 Front St W',phone:'(416) 555-0142',email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',workSite:'YYZ',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
+    log(d,'档案建立（T4 员工，待本人填写合同信息）');S.drivers.push(d);S.accounts[id]={email:d.email,pw:pwHash('demo1234')}}
+  S.t4demo3Init=true;save()}
 function ensureT4Demo2(){if(S.t4demo2Init||!S.t4demoInit)return;if(!S.accounts)S.accounts={};
   T4DEMO2.forEach((p,i)=>{if(S.drivers.some(x=>x.last===p.last&&x.first===p.first))return;const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
     const d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:(12+i*5)+' Main St',phone:'(604) 555-4'+String(100+i*17),email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
@@ -3503,7 +3508,7 @@ const _rpT=renderPortal;renderPortal=function(){const r=_rpT.apply(this,argument
 .tf-ck input:checked+span{background:#3b8a3e;border-color:#3b8a3e}.tf-ck input:checked+span:after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.tf-ck input:focus-visible+span{outline:2px solid var(--green)}
 @media(max-width:700px){.tplform td{display:block;width:auto!important}.tplform td:first-child{padding-bottom:2px}.tf-in{min-width:0;width:100%}.tf-num{width:120px}}`;document.head.appendChild(st)})();
 
-const _rndC=render;render=function(){ensureContracts();_rndC();if(!S.t4demoInit)ensureT4Demo();else if(!S.t4demo2Init){ensureT4Demo2()}};
+const _rndC=render;render=function(){ensureContracts();_rndC();if(!S.t4demoInit)ensureT4Demo();else{if(!S.t4demo2Init)ensureT4Demo2();if(!S.t4demo3Init)ensureT4Demo3()}};
 const _rrC=renderRegister;renderRegister=function(){_rrC.apply(this,arguments);hookRegister()};
 const _rpC=renderPortal;renderPortal=function(){_rpC.apply(this,arguments);if(pView==='contracts'){if(document.getElementById('ps_pad'))bindPad('ps_');t4Mount()}};
 const _ssC=setStatus;setStatus=function(id,v,msg){if(v==='active')autoCountersign(id);_ssC(id,v,msg)};
