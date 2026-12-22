@@ -3178,7 +3178,7 @@ function t4Fill(html,d,c,mode){// mode: 'html' or 'xml'
   html=html.replace(/\{\{chk_(\w+)\}\}/g,(m,k)=>{let on=false;if(k==='pos_van')on=d.drvPos==='van';else if(k==='pos_truck')on=d.drvPos==='truck';else if(k==='ft')on=d.empStatus==='ft';else if(k==='pt')on=d.empStatus==='pt';else if(k==='veh_company')on=d.vehicle==='company';else if(k==='veh_personal')on=d.vehicle==='personal';else if(k.startsWith('site_'))on=d.workSite===k.slice(5);return on?B:O});
   const empSig=c&&c.sigImg?(mode==='xml'?'/s/ '+E(c.signName)+' (e-signed '+c.signedAt+')':`<img src="${c.sigImg}" style="height:42px;vertical-align:middle">`):(mode==='xml'?'':'<span class="sigline"></span>');
   const cs=c&&c.status==='countersigned';const csSig=cs?(mode==='xml'?'/s/ '+E(c.csName)+' (e-signed '+c.csAt+')':(c.csImg?`<img src="${c.csImg}" style="height:42px;vertical-align:middle">`:`<span class="cursive">${esc(c.csName)}</span>`)):(mode==='xml'?'':'<span class="sigline"></span>');
-  const R={...V,emp_sig:empSig,sign_date:c&&c.signedAt?c.signedAt.slice(0,10):'',cs_sig:csSig,signer_name:cs?c.csName:'',signer_title:cs?c.csTitle:'',cs_date:cs?c.csAt.slice(0,10):''};
+  const sgx=(S.hubSigners&&S.hubSigners[d.workSite])||S.signer||{name:'',title:''};const R={...V,emp_sig:empSig,sign_date:c&&c.signedAt?c.signedAt.slice(0,10):'',cs_sig:csSig,signer_name:cs?c.csName:sgx.name,signer_title:cs?c.csTitle:sgx.title,cs_date:cs?c.csAt.slice(0,10):''};
   return html.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?(['emp_sig','cs_sig'].includes(k)?R[k]:E(R[k])):m)}
 async function newT4Contract(d){await t4Index();if(!T4IDX){toast('合同模板加载失败，请通过网页链接打开系统');return null}t4Defaults(d);
   const t=t4Tpl(d.prov,d.role);if(!t){toast((d.prov||'?')+' 没有 '+(T4ROLES[d.role]||'')+' 模板');return null}
