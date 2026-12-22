@@ -3486,7 +3486,7 @@ function selfTableHTML(d,html){const m=html.match(/<table>[\s\S]*?<\/table>/);if
    .replace('{{prior_service_date}}',`<input class="tf-in" type="date" id="tf_prior" value="${d.priorService||''}" onchange="tfSave('${d.id}')"> <span class="muted" style="font-size:12px">（没有可不填）</span>`)
    .replace('{{hourly_rate}}',`<input class="tf-in tf-num" id="tf_rate" inputmode="decimal" value="${esc(d.hourlyRate||'')}" placeholder="0.00" onchange="tfSave('${d.id}')">`)
    .replace('{{annual_salary}}',`<input class="tf-in tf-num" id="tf_sal" inputmode="decimal" value="${esc(d.annualSalary||'')}" placeholder="0" onchange="tfSave('${d.id}')">`);
-  return t.replace('<table>','<table class="tplform">')}
+  t=t.replace(/\u00a0/g,' ').replace(/(<label class="tf-ck">[\s\S]*?<\/label>)\s*([^<☐]+?)(?=\s{2,}|\s*<label class="tf-ck">|\s*<\/p>)/g,'<span class="tf-opt">$1 $2</span>');return t.replace('<table>','<table class="tplform">')}
 function tfSave(id){const d=drv(id);const g=k=>{const e=document.getElementById(k);return e?e.value.trim().replace(/[$,]/g,''):undefined};const r=n=>{const e=document.querySelector(`input[name="tf_${n}"]:checked`);return e?e.value:undefined};
   const v={jobTitle:g('tf_job'),startDate:g('tf_start'),priorService:g('tf_prior'),hourlyRate:g('tf_rate'),annualSalary:g('tf_sal'),workSite:r('site'),drvPos:r('pos'),empStatus:r('status'),vehicle:r('veh')};
   const ch=[];Object.entries(v).forEach(([k,x])=>{if(x!==undefined&&x!==(d[k]||'')){d[k]=x;ch.push(k)}});if(v.jobTitle!==undefined)d.position=d.jobTitle;if(ch.length)save()}
@@ -3626,5 +3626,25 @@ const ck=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=fun
   const scan=()=>document.querySelectorAll('input[type=password]:not([data-pw])').forEach(wrap);
   new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',scan);scan()})();
 </script>
+<style>
+/* ===== 手机版式修正：日期框溢出、横向滚动、深色模式输入框 ===== */
+.grid>*{min-width:0}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+input,select,textarea{max-width:100%;box-sizing:border-box}
+body{overflow-x:clip}
+.tplform{table-layout:fixed}.tplform td{overflow-wrap:anywhere;white-space:normal!important}.ctdoc td,.docxview td{white-space:normal}
+.tf-in{background:var(--bg,#fff);color:var(--text,#121d33);border-color:var(--line,#d5dbe5)}
+.tf-in::placeholder{color:var(--muted,#8a94a6);opacity:1}
+[data-theme=light] .tf-in{background:#fff;color:#121d33}
+.tf-opt{display:inline;margin-right:8px}
+@media(max-width:700px){
+ header{flex-wrap:wrap;row-gap:8px;min-width:0}header>*{min-width:0}header [class*=demo],header .badge{display:none!important}#gHub{max-width:150px}
+ input[type=date],input[type=time]{width:100%;display:block}
+ .tf-in{width:100%;min-width:0;display:block}.tf-in.tf-num{display:inline-block;width:120px}
+ .tplform td:first-child{width:auto}
+ .card{max-width:100%;box-sizing:border-box}
+}
+</style>
 </body>
 </html>

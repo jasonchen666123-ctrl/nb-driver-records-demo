@@ -3405,5 +3405,25 @@ const ck=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=fun
   const scan=()=>document.querySelectorAll('input[type=password]:not([data-pw])').forEach(wrap);
   new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',scan);scan()})();
 </script>
+<style>
+/* ===== 手机版式修正：日期框溢出、横向滚动、深色模式输入框 ===== */
+.grid>*{min-width:0}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+input,select,textarea{max-width:100%;box-sizing:border-box}
+body{overflow-x:clip}
+.tplform{table-layout:fixed}.tplform td{overflow-wrap:anywhere;white-space:normal!important}.ctdoc td,.docxview td{white-space:normal}
+.tf-in{background:var(--bg,#fff);color:var(--text,#121d33);border-color:var(--line,#d5dbe5)}
+.tf-in::placeholder{color:var(--muted,#8a94a6);opacity:1}
+[data-theme=light] .tf-in{background:#fff;color:#121d33}
+.tf-opt{display:inline;margin-right:8px}
+@media(max-width:700px){
+ header{flex-wrap:wrap;row-gap:8px;min-width:0}header>*{min-width:0}header [class*=demo],header .badge{display:none!important}#gHub{max-width:150px}
+ input[type=date],input[type=time]{width:100%;display:block}
+ .tf-in{width:100%;min-width:0;display:block}.tf-in.tf-num{display:inline-block;width:120px}
+ .tplform td:first-child{width:auto}
+ .card{max-width:100%;box-sizing:border-box}
+}
+</style>
 </body>
 </html>
