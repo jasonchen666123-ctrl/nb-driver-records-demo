@@ -2516,7 +2516,7 @@ function nowStr(){return localISO().slice(0,16).replace('T',' ')}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function drv(id){return S.drivers.find(d=>d.id===id)}
-function nextId(){return 'NB-'+String(S.drivers.length+1).padStart(4,'0')}
+function nextId(){return nbNextId()}
 function log(d,msg,who){d.log=d.log||[];d.log.unshift({t:nowStr(),who:who||'后台',msg})}
 function earliestExp(d){let m=null;DOCS.forEach(([k])=>{const e=d.docs&&d.docs[k]&&d.docs[k].exp;if(e&&(!m||e<m))m=e});return m}
 function download(content,name,type){const b=new Blob(['\ufeff'+content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -2776,6 +2776,7 @@ function saveSec(sec){const d=drv(S.view);const g=id=>document.getElementById(id
 function decideChange(cid,ok){const c=S.changes.find(x=>x.id===cid);c.status=ok?'approved':'rejected';const d=drv(c.driverId);if(ok)Object.assign(d,c.nw);log(d,ok?'核实并批准银行账户变更':'驳回银行账户变更申请');save();toast(ok?'已批准':'已驳回');renderRecords()}
 
 /* ---------- 员工门户 ---------- */
+function nbNextId(){const n=Math.max(0,...S.drivers.map(d=>parseInt(String(d.id).replace(/\D/g,''))||0));return 'NB-'+String(n+1).padStart(4,'0')}
 function pwHash(s){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'demo$'+(h>>>0).toString(16)}
 let pView='home',pAuth='login';
 function renderPortal(){const u=S.session?drv(S.session):null;if(!u){renderAuth();return}if(wtype(u)==='T4')pView='contracts';
@@ -2822,7 +2823,7 @@ function renderAuth(){
   g('sw').onclick=e=>{e.preventDefault();pAuth=pAuth==='login'?'signup':'login';renderAuth()};
   g('demo').onclick=()=>{const d=drv((document.getElementById('au_who')||{}).value||'NB-0002');if(!S.accounts[d.id])S.accounts[d.id]={email:d.email,pw:pwHash('demo1234')};S.session=d.id;save();pView=S.contracts&&S.contracts.some(c=>c.driverId===d.id&&c.status==='sent')?'contracts':'home';renderPortal();toast('演示账号密码：demo1234')};
   g('go').onclick=()=>{
-    if(pAuth==='login'){const em=g('email').value.trim().toLowerCase();const id=Object.keys(S.accounts).find(k=>S.accounts[k].email.toLowerCase()===em);if(!id||S.accounts[id].pw!==pwHash(g('pw').value)){setErr({pw:'邮箱或密码不正确'});return}S.session=id;save();pView='home';renderPortal();return}
+    if(pAuth==='login'){ensureContracts();ensureT4Demo2();ensureT4Demo3();const em=g('email').value.trim().toLowerCase();const id=Object.keys(S.accounts).find(k=>S.accounts[k].email.toLowerCase()===em&&drv(k));if(!id||S.accounts[id].pw!==pwHash(g('pw').value)){setErr({pw:'邮箱或密码不正确'});return}S.session=id;save();pView='home';renderPortal();return}
     const id=g('id').value.trim().toUpperCase();const d=drv(id);const em=g('email').value.trim();const pw=g('pw').value;
     const e={id:!d?'编号不存在':d.status!=='active'?'档案未激活':S.accounts[id]?'已创建账号，请直接登录':'',sin3:'',phone:'',email:/^\S+@\S+\.\S+$/.test(em)?(Object.values(S.accounts).some(a=>a.email.toLowerCase()===em.toLowerCase())?'邮箱已被使用':''):'邮箱格式不正确',pw:(pw.length>=8&&/\d/.test(pw))?'':'至少 8 位且包含数字'};
     if(d&&!e.id){if(d.sin.slice(-3)!==g('sin3').value.trim())e.sin3='与档案不符';if(d.phone.replace(/\D/g,'').slice(-4)!==g('phone').value.trim())e.phone='与档案不符'}
@@ -3031,7 +3032,7 @@ Signed electronically.`;
 function ensureContracts(){
   if(!S.typesInit){S.drivers.forEach(d=>{if(!d.type)d.type='T4A'});
     const emp=[['Wong','Kevin','Vancouver','BC','V6X 2Y4','Warehouse Associate','$19.50/hour'],['Gill','Arjun','Toronto','ON','M1P 2L7','Dispatch Coordinator','$52,000/year'],['Côté','Élise','Montréal','QC','H2X 2B6','Customer Service Agent','$21.00/hour']];
-    emp.forEach((e,i)=>{const sinFix=['046454286','130692544','193456969'][i];if(S.drivers.some(x=>x.sin===sinFix))return;const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+    emp.forEach((e,i)=>{const sinFix=['046454286','130692544','193456969'][i];if(S.drivers.some(x=>x.sin===sinFix))return;const id=nbNextId();
       const d={id,last:e[0],first:e[1],site:e[2],city:e[2],prov:e[3],postal:e[4],addr:(20+i*7)+' Station Rd',phone:'(604) 555-2'+String(100+i*11),email:(e[1]+'.'+e[0]).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+'@example.com',sin:sinFix,gst:'',inst:'004',transit:String(20001+i),acct:String(5550001+i),status:'active',econsent:true,startDate:'2026-0'+(3+i)+'-01',contract:'2026-0'+(3+i)+'-01',notes:'',type:'T4',position:e[5],payRate:e[6],docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'已通过',exp:''}},log:[]};
       log(d,'档案建立（T4 员工）');S.drivers.push(d)});
     S.drivers.filter(d=>d.type==='T4A'&&!d.payRate).forEach(d=>d.payRate='per-parcel rates in the NB rate card');S.typesInit=true}
@@ -3328,7 +3329,7 @@ function t4DemoEmail(p){return (p.first+'.'+p.last).toLowerCase().normalize('NFD
 async function ensureT4Demo(){if(S.t4demoInit||window._t4demoBusy)return;window._t4demoBusy=true;ensureContracts();await t4Index();if(!T4IDX){window._t4demoBusy=false;return}
   if(!S.accounts)S.accounts={};
   for(const [i,p] of T4DEMO.entries()){let d=S.drivers.find(x=>x.last===p.last&&x.first===p.first);
-    if(!d){const id='NB-'+String(S.drivers.length+1).padStart(4,'0');d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:(40+i*9)+' Centre St',phone:'(403) 555-3'+String(100+i*13),email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'004',transit:String(30001+i),acct:String(6660001+i),status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'已通过',exp:''}},log:[]};log(d,'档案建立（T4 员工）');S.drivers.push(d)}
+    if(!d){const id=nbNextId();d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:(40+i*9)+' Centre St',phone:'(403) 555-3'+String(100+i*13),email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'004',transit:String(30001+i),acct:String(6660001+i),status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'已通过',exp:''}},log:[]};log(d,'档案建立（T4 员工）');S.drivers.push(d)}
     Object.assign(d,{role:p.role,jobTitle:p.jobTitle,position:p.jobTitle,workSite:p.workSite,empStatus:p.empStatus,startDate:p.startDate,hourlyRate:p.hourlyRate||'',annualSalary:p.annualSalary||'',drvPos:p.drvPos||'',vehicle:p.vehicle||''});
     if(!S.accounts[d.id])S.accounts[d.id]={email:d.email,pw:pwHash('demo1234')};
     if(!contractsOf(d.id).some(c=>c.status!=='void')){const c=await newT4Contract(d);if(c)log(d,'发送合同 '+c.id)}}
@@ -3372,7 +3373,7 @@ function renderHR(){ensureHR();const u=hrUser();
   document.getElementById('hr_q').oninput=e=>{hrQ=e.target.value;const p=e.target.selectionStart;renderHR();const n=document.getElementById('hr_q');n.focus();n.setSelectionRange(p,p)}}
 function hrCreate(){const g=id=>document.getElementById(id).value.trim();const v={first:g('hn_first'),last:g('hn_last'),email:g('hn_email').toLowerCase(),phone:g('hn_phone'),prov:g('hn_prov'),city:g('hn_city')};
   const e={hn_first:v.first?'':'请填写',hn_last:v.last?'':'请填写',hn_email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)?(S.drivers.some(d=>(d.email||'').toLowerCase()===v.email)?'这个邮箱已在档案中':''):'邮箱格式不正确',hn_phone:v.phone.replace(/\D/g,'').length>=10?'':'请填写 10 位手机号',hn_city:v.city?'':'请填写'};
-  setErr(e);if(Object.values(e).some(Boolean))return;const u=hrUser();const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+  setErr(e);if(Object.values(e).some(Boolean))return;const u=hrUser();const id=nbNextId();
   const d={id,first:v.first,last:v.last,email:v.email,phone:v.phone,prov:v.prov,city:v.city,site:v.city,addr:'',postal:'',sin:'',gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
   log(d,'HR 新增 T4 员工档案',u.name);S.drivers.push(d);save();hrNew=false;hrView=id;toast('已新增，请继续填写合同资料');renderHR()}
 function hrPreview(id){const d=drv(id);t4Save(id);t4Defaults(d);const t=t4Tpl(d.prov,d.role);if(!t){toast('没有对应模板');return}const box=document.getElementById('hr_prev');
@@ -3402,13 +3403,13 @@ function selfEdit(id){const c=S.contracts.find(x=>x.driverId===id&&x.status==='s
 autoCountersign=function(id){if(!S.signer.auto)return;contractsOf(id).filter(c=>c.status==='signed'&&!c.selfFilled).forEach(c=>countersign(c,true))};
 function hrCheckCS(cid){const c=S.contracts.find(x=>x.id===cid);const d=drv(c.driverId);if(!confirm('请确认员工填写的职位、站点、入职日期和薪酬无误。确认后以 '+signerFor(d).name+' 的名义会签。继续？'))return;countersign(c,false);log(d,'核对员工填写的信息并会签 '+c.id,(hrUser()||{}).name||'后台');save();toast('已会签');S.tab==='hr'?renderHR():renderContracts()}
 const T4DEMO2=[{last:'Chen',first:'Jamie',city:'Vancouver',prov:'BC',postal:'V6B 1A1',sin:'046454302'},{last:'Brown',first:'Taylor',city:'Calgary',prov:'AB',postal:'T2P 1J9',sin:'130692569'}];
-function ensureT4Demo3(){if(S.t4demo3Init||!S.t4demo2Init)return;if(!S.accounts)S.accounts={};const p={last:'Park',first:'Daniel',city:'Toronto',prov:'ON',postal:'M5V 3L9',sin:'046454310'};
-  if(!S.drivers.some(x=>x.first===p.first&&x.last===p.last)){const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+function ensureT4Demo3(){if(S.t4demo3Init)return;if(!S.accounts)S.accounts={};const p={last:'Park',first:'Daniel',city:'Toronto',prov:'ON',postal:'M5V 3L9',sin:'046454310'};
+  if(!S.drivers.some(x=>x.first===p.first&&x.last===p.last)){const id=nbNextId();
     const d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:'88 Front St W',phone:'(416) 555-0142',email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',workSite:'YYZ',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
     log(d,'档案建立（T4 员工，待本人填写合同信息）');S.drivers.push(d);S.accounts[id]={email:d.email,pw:pwHash('demo1234')}}
   S.t4demo3Init=true;save()}
-function ensureT4Demo2(){if(S.t4demo2Init||!S.t4demoInit)return;if(!S.accounts)S.accounts={};
-  T4DEMO2.forEach((p,i)=>{if(S.drivers.some(x=>x.last===p.last&&x.first===p.first))return;const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+function ensureT4Demo2(){if(S.t4demo2Init)return;if(!S.accounts)S.accounts={};
+  T4DEMO2.forEach((p,i)=>{if(S.drivers.some(x=>x.last===p.last&&x.first===p.first))return;const id=nbNextId();
     const d={id,last:p.last,first:p.first,site:p.city,city:p.city,prov:p.prov,postal:p.postal,addr:(12+i*5)+' Main St',phone:'(604) 555-4'+String(100+i*17),email:t4DemoEmail(p),sin:p.sin,gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
     log(d,'档案建立（T4 员工，待本人填写合同信息）');S.drivers.push(d);S.accounts[id]={email:d.email,pw:pwHash('demo1234')}});
   S.t4demo2Init=true;save()}
@@ -3457,7 +3458,7 @@ function pJoinLogin(){window._joinAfter=pJoin;pJoin=null;renderPortal()}
 function applyPreset(d,code){const p=presetOf(code);if(!p||contractsOf(d.id).some(c=>c.status!=='void'))return;d.presetCode=code;PF.forEach(([k])=>d[k]=p[k]||'');d.position=d.jobTitle;log(d,'通过职位预设链接预填合同信息：'+p.name,'本人')}
 function joinCreate(){const g=id=>document.getElementById(id).value.trim();const v={first:g('jn_first'),last:g('jn_last'),email:g('jn_email').toLowerCase(),phone:g('jn_phone'),city:g('jn_city'),pw:document.getElementById('jn_pw').value};
   const e={jn_first:v.first?'':'请填写',jn_last:v.last?'':'请填写',jn_email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)?(S.drivers.some(d=>(d.email||'').toLowerCase()===v.email)?'这个邮箱已注册，请直接登录':''):'邮箱格式不正确',jn_phone:v.phone.replace(/\D/g,'').length>=10?'':'请填写 10 位手机号',jn_city:v.city?'':'请填写',jn_pw:(v.pw.length>=8&&/\d/.test(v.pw))?'':'至少 8 位且包含数字'};
-  setErr(e);if(Object.values(e).some(Boolean))return;const p=presetOf(pJoin);const id='NB-'+String(S.drivers.length+1).padStart(4,'0');
+  setErr(e);if(Object.values(e).some(Boolean))return;const p=presetOf(pJoin);const id=nbNextId();
   const d={id,first:v.first,last:v.last,email:v.email,phone:v.phone,prov:p.prov,city:v.city,site:v.city,addr:'',postal:'',sin:'',gst:'',inst:'',transit:'',acct:'',status:'active',econsent:true,notes:'',type:'T4',docs:{license:{no:'',exp:''},insurance:{no:'',exp:''},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};
   log(d,'通过职位预设链接注册（'+p.name+'）','本人');S.drivers.push(d);if(!S.accounts)S.accounts={};S.accounts[id]={email:v.email,pw:pwHash(v.pw)};applyPreset(d,p.code);S.session=id;pJoin=null;pView='contracts';save();toast('账号已创建，请确认合同信息');renderPortal()}
 const _rpJ=renderPortal;renderPortal=function(){if(!S.session&&pJoin){renderJoin();return}if(S.session&&window._joinAfter){const d=drv(S.session);if(d&&wtype(d)==='T4')applyPreset(d,window._joinAfter);window._joinAfter=null;save()}return _rpJ.apply(this,arguments)};
@@ -3508,7 +3509,7 @@ const _rpT=renderPortal;renderPortal=function(){const r=_rpT.apply(this,argument
 .tf-ck input:checked+span{background:#3b8a3e;border-color:#3b8a3e}.tf-ck input:checked+span:after{content:'';position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.tf-ck input:focus-visible+span{outline:2px solid var(--green)}
 @media(max-width:700px){.tplform td{display:block;width:auto!important}.tplform td:first-child{padding-bottom:2px}.tf-in{min-width:0;width:100%}.tf-num{width:120px}}`;document.head.appendChild(st)})();
 
-const _rndC=render;render=function(){ensureContracts();_rndC();if(!S.t4demoInit)ensureT4Demo();else{if(!S.t4demo2Init)ensureT4Demo2();if(!S.t4demo3Init)ensureT4Demo3()}};
+const _rndC=render;render=function(){ensureContracts();ensureT4Demo2();ensureT4Demo3();_rndC();if(!S.t4demoInit)ensureT4Demo()};
 const _rrC=renderRegister;renderRegister=function(){_rrC.apply(this,arguments);hookRegister()};
 const _rpC=renderPortal;renderPortal=function(){_rpC.apply(this,arguments);if(pView==='contracts'){if(document.getElementById('ps_pad'))bindPad('ps_');t4Mount()}};
 const _ssC=setStatus;setStatus=function(id,v,msg){if(v==='active')autoCountersign(id);_ssC(id,v,msg)};
