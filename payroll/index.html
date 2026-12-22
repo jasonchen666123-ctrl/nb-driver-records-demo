@@ -2881,16 +2881,16 @@ function decideChange(cid,ok){const c=S.changes.find(x=>x.id===cid);c.status=ok?
 
 
 /* ===== 站点二维码扫码注册 ===== */
-const SITES=['Vancouver','Calgary','Edmonton','Toronto','Ottawa','Montréal'];
+const SITES=['Vancouver','Victoria','Kelowna','Nanaimo','Comox','Kamloops','Calgary','Edmonton','Fort McMurray','Grande Prairie','Saskatoon','Regina','Winnipeg','Toronto','Ottawa','Montréal','Québec','Moncton','Halifax','Sydney'];
 function qLocal(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 const QTODAY=qLocal();
 function qDays(d){return Math.round((new Date(d+'T12:00:00')-new Date(QTODAY+'T12:00:00'))/864e5)}
 function newCode(){return String(100000+Math.floor(Math.random()*900000))}
-const DEF_CODES={Vancouver:'604218',Calgary:'403517',Edmonton:'780634',Toronto:'416925',Ottawa:'613472',Montréal:'514308'};
-if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:DEF_CODES[s],updated:QTODAY,scans:0})}
+const DEF_CODES={Vancouver:'604218',Victoria:'250381',Kelowna:'250762',Nanaimo:'250519',Comox:'250847',Kamloops:'250296',Calgary:'403517',Edmonton:'780634','Fort McMurray':'780215','Grande Prairie':'780928',Saskatoon:'306471',Regina:'306853',Winnipeg:'204617',Toronto:'416925',Ottawa:'613472',Montréal:'514308','Québec':'418726',Moncton:'506394',Halifax:'902185',Sydney:'902647'};
+if(!S.sites){S.sites={};SITES.forEach(s=>S.sites[s]={code:DEF_CODES[s],updated:QTODAY,scans:0})}SITES.forEach(s=>{if(!S.sites[s])S.sites[s]={code:DEF_CODES[s],updated:QTODAY,scans:0}});
 if(!S.whitelist)S.whitelist={on:false,phones:[]};
 const QR_BASE='https://jasonchen666123-ctrl.github.io/nb-driver-records-demo/payroll/?s=';
-function siteSlug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function siteSlug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'-')}
 function qrCanvas(text,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),px=Math.floor(size/n);c.width=c.height=px*n;c.style.width=c.style.height=size+'px';
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0f1a33';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(k*px,r*px,px,px);return c}
 function renderQR(){
@@ -3231,9 +3231,9 @@ td{padding:4.5px 6px;border-bottom:1px solid #eef1f5}.grp td{background:#f3f6fa;
   f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){const w=window.open('','_blank');if(w){w.document.write(doc);w.document.close()}}setTimeout(()=>f.remove(),60000)},700)};
   f.srcdoc=doc;toast(L('已打开打印窗口，选择“另存为 PDF”即可','Print dialog opened. Choose "Save as PDF".'))}
 
-const NB_HUBS={YVR:'Vancouver',YYC:'Calgary',YEG:'Edmonton',YYZ:'Toronto',YOW:'Ottawa',YUL:'Montréal'};
-const NB_HUB_CITY={vancouver:'YVR',surrey:'YVR',richmond:'YVR',burnaby:'YVR',coquitlam:'YVR',delta:'YVR',langley:'YVR','new westminster':'YVR','north vancouver':'YVR',calgary:'YYC',airdrie:'YYC',edmonton:'YEG','st. albert':'YEG','sherwood park':'YEG',toronto:'YYZ',brampton:'YYZ',mississauga:'YYZ',markham:'YYZ',scarborough:'YYZ','north york':'YYZ',vaughan:'YYZ','richmond hill':'YYZ',oakville:'YYZ',etobicoke:'YYZ',ottawa:'YOW',gatineau:'YOW',kanata:'YOW','montréal':'YUL',montreal:'YUL',laval:'YUL',longueuil:'YUL'};
-function hubOf(d){const c=String(d.site||d.city||'').toLowerCase().trim();if(NB_HUB_CITY[c])return NB_HUB_CITY[c];return {BC:'YVR',AB:'YYC',QC:'YUL',ON:'YYZ'}[d.prov]||'OTHER'}
+const NB_HUBS={YVR:'Vancouver',YYJ:'Victoria',YLW:'Kelowna',YCD:'Nanaimo',YQQ:'Comox',YKA:'Kamloops',YYC:'Calgary',YEG:'Edmonton',YMM:'Fort McMurray',YQU:'Grande Prairie',YXE:'Saskatoon',YQR:'Regina',YWG:'Winnipeg',YYZ:'Toronto',YOW:'Ottawa',YUL:'Montréal',YQB:'Québec',YQM:'Moncton',YHZ:'Halifax',YQY:'Sydney'};
+const NB_HUB_CITY={victoria:'YYJ',saanich:'YYJ',langford:'YYJ',kelowna:'YLW','west kelowna':'YLW',nanaimo:'YCD',comox:'YQQ',courtenay:'YQQ',kamloops:'YKA','fort mcmurray':'YMM','grande prairie':'YQU',saskatoon:'YXE',regina:'YQR',winnipeg:'YWG','québec':'YQB',quebec:'YQB','québec city':'YQB','quebec city':'YQB','lévis':'YQB',levis:'YQB',moncton:'YQM',dieppe:'YQM',riverview:'YQM',halifax:'YHZ',dartmouth:'YHZ',bedford:'YHZ',sydney:'YQY',vancouver:'YVR',surrey:'YVR',richmond:'YVR',burnaby:'YVR',coquitlam:'YVR',delta:'YVR',langley:'YVR','new westminster':'YVR','north vancouver':'YVR',calgary:'YYC',airdrie:'YYC',edmonton:'YEG','st. albert':'YEG','sherwood park':'YEG',toronto:'YYZ',brampton:'YYZ',mississauga:'YYZ',markham:'YYZ',scarborough:'YYZ','north york':'YYZ',vaughan:'YYZ','richmond hill':'YYZ',oakville:'YYZ',etobicoke:'YYZ',ottawa:'YOW',gatineau:'YOW',kanata:'YOW','montréal':'YUL',montreal:'YUL',laval:'YUL',longueuil:'YUL'};
+function hubOf(d){const c=String(d.site||d.city||'').toLowerCase().trim();if(NB_HUB_CITY[c])return NB_HUB_CITY[c];return {BC:'YVR',AB:'YYC',SK:'YXE',MB:'YWG',ON:'YYZ',QC:'YUL',NB:'YQM',NS:'YHZ'}[d.prov]||'OTHER'}
 function hubLabel(k){return k==='OTHER'?'Other':k+' · '+NB_HUBS[k]}
 const NB_EN_NOTES={'含高峰补贴':'Incl. peak bonus','扫描枪租金扣款':'Scanner rental deduction'};
 function nbName(n){n=String(n||'');const m=n.match(/^第\s*(\d+)\s*期结算$/);if(m)return 'Pay run #'+m[1];if(NB_EN_NOTES[n])return NB_EN_NOTES[n];try{return window.nbTr?window.nbTr(n):n}catch(e){return n}}
