@@ -2441,9 +2441,9 @@ header .logo-l{display:none}:root[data-theme="light"] header .logo-l{display:blo
  header img{height:30px}
  nav{top:0;padding:0 8px}
  nav button{padding:12px 10px}
- body.kb nav{display:none}
+
  input,select,textarea{font-size:16px!important;scroll-margin:80px 0 180px}
- body.kb main{padding-bottom:50vh}
+ main{padding-bottom:35vh}
  .phone{border-radius:18px;box-shadow:none}
  .phone .ph-body{padding:16px}
  .grid{grid-template-columns:1fr!important}
@@ -2964,10 +2964,11 @@ try{const q=new URLSearchParams(location.search).get('s');const st=q&&(SITES.fin
   if(/_(last)$/.test(id))i.autocomplete='family-name';
   if(i.type!=='checkbox'&&i.type!=='file')i.enterKeyHint='next'})}
  enh(document);new MutationObserver(()=>enh(document)).observe(document.getElementById('app'),{childList:true,subtree:true});
- function reveal(t){if(isM()&&isField(t))t.scrollIntoView({block:'center',behavior:'smooth'})}
- document.addEventListener('focusin',e=>{if(!isM()||!isField(e.target))return;document.body.classList.add('kb');setTimeout(()=>reveal(e.target),350)});
- document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('kb')},150));
- if(window.visualViewport)visualViewport.addEventListener('resize',()=>reveal(document.activeElement));
+ function reveal(t){if(!isM()||!isField(t))return;const vv=window.visualViewport;const vh=vv?vv.height:innerHeight;const r=t.getBoundingClientRect();const top=72,bottom=vh-24;
+  if(r.top>=top&&r.bottom<=bottom)return;const dy=r.bottom>bottom?r.bottom-bottom+12:r.top-top-12;window.scrollBy(0,dy)}
+ let rvT=null,lastH=window.visualViewport?visualViewport.height:innerHeight;
+ document.addEventListener('focusin',e=>{if(!isM()||!isField(e.target))return;clearTimeout(rvT);rvT=setTimeout(()=>reveal(e.target),300)});
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{const h=visualViewport.height;if(Math.abs(h-lastH)<120){return}lastH=h;clearTimeout(rvT);rvT=setTimeout(()=>reveal(document.activeElement),120)});
  document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!isField(e.target)||e.target.tagName==='SELECT')return;
   const f=[...document.querySelectorAll('#app input:not([readonly]):not([type=checkbox]):not([type=file]),#app select')].filter(x=>x.offsetParent&&!x.disabled);
   const i=f.indexOf(e.target);e.preventDefault();if(i>-1&&i<f.length-1)f[i+1].focus();else e.target.blur()});
