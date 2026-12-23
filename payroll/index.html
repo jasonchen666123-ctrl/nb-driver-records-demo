@@ -3499,5 +3499,49 @@ body{overflow-x:clip}
  .card{max-width:100%;box-sizing:border-box}
 }
 </style>
+<style>
+/* ===== 动效（系统设置“减少动态效果”时自动关闭） ===== */
+@media (prefers-reduced-motion:no-preference){
+ @keyframes nbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ @keyframes nbFade{from{opacity:0}to{opacity:1}}
+ @keyframes nbPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes nbDrop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes nbRow{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+ .anim-in .card,.anim-in .stat,.anim-in .run-item{animation:nbIn .42s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--d,0ms)}
+ .anim-in table tr{animation:nbFade .35s ease both;animation-delay:calc(var(--d,0ms) + 120ms)}
+ .btn{transition:transform .14s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+ .btn:hover{transform:translateY(-1px)}
+ .btn:active{transform:translateY(0) scale(.97);transition-duration:.05s}
+ .run-item{transition:border-color .2s,background .2s,transform .18s ease,box-shadow .2s}
+ .run-item:hover{transform:translateX(3px)}
+ .card{transition:box-shadow .25s ease,border-color .25s ease}
+ .stat{transition:transform .2s ease,box-shadow .2s ease}
+ .stat:hover{transform:translateY(-2px)}
+ nav button{transition:color .2s,border-color .25s,text-shadow .25s}
+ .ndd-m.open{animation:nbDrop .18s cubic-bezier(.2,.8,.3,1)}
+ .ndd-t svg{transition:transform .2s ease}
+ table tr{transition:background-color .15s}
+ .g2n-d:not([hidden]) .g2n-in tr{animation:nbRow .22s ease both}
+ .g2n-d:not([hidden]) .g2n-in tr:nth-child(2){animation-delay:40ms}.g2n-d:not([hidden]) .g2n-in tr:nth-child(3){animation-delay:80ms}.g2n-d:not([hidden]) .g2n-in tr:nth-child(n+4){animation-delay:110ms}
+ #nr_ov{animation:nbFade .2s ease}#nr_ov>.card{animation:nbPop .26s cubic-bezier(.2,.8,.3,1)}
+ .toast{transition:opacity .25s ease,transform .3s cubic-bezier(.2,.8,.3,1)!important;transform:translate(-50%,12px)!important}
+ .toast.show{transform:translate(-50%,0)!important}
+ .pill{transition:background-color .2s,color .2s}
+ input,select,textarea{transition:border-color .2s,box-shadow .2s}
+ .esig-opt{transition:border-color .2s,box-shadow .2s,transform .15s}.esig-opt:hover{transform:translateY(-1px)}
+}
+</style>
+<script>
+/* 切换页面时：卡片依次淡入、数字滚动；在同一页里输入时不重复播放 */
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const app=document.getElementById('app');if(!app)return;let lastKey=null,tm=null;
+  function countUp(el){const t=el.textContent.trim();const m=t.match(/^(\$?)([\d,]+(?:\.\d+)?)$/);if(!m)return;const target=parseFloat(m[2].replace(/,/g,''));if(!isFinite(target)||target===0)return;const dec=(m[2].split('.')[1]||'').length;const t0=performance.now(),dur=650;
+    const fmt=v=>m[1]+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    (function step(now){const p=Math.min(1,(now-t0)/dur);const e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step);else el.textContent=t})(t0)}
+  function play(){app.classList.remove('anim-in');void app.offsetWidth;let i=0;app.querySelectorAll('.card,.stat,.run-item').forEach(el=>{el.style.setProperty('--d',Math.min(i++*45,360)+'ms')});app.classList.add('anim-in');
+    app.querySelectorAll('.stat .n').forEach(countUp);clearTimeout(tm);tm=setTimeout(()=>app.classList.remove('anim-in'),1100)}
+  function key(){try{return [S.tab,S.view||'',typeof pView!=='undefined'?pView:'',typeof hrView!=='undefined'?hrView:'',S.session||''].join('|')}catch(e){return Math.random()}}
+  new MutationObserver(()=>{const k=key();if(k!==lastKey){lastKey=k;play()}}).observe(app,{childList:true});
+  lastKey=key();play()})();
+</script>
 </body>
 </html>
