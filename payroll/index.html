@@ -3543,5 +3543,80 @@ body{overflow-x:clip}
   new MutationObserver(()=>{const k=key();if(k!==lastKey){lastKey=k;play()}}).observe(app,{childList:true});
   lastKey=key();play()})();
 </script>
+<style>
+/* ===== 更多动效 ===== */
+@media (prefers-reduced-motion:no-preference){
+ /* 背景缓慢飘动的光晕 */
+ #nbfx{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+ #nbfx i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+ #nbfx i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:var(--glow1);animation:nbDrift1 26s ease-in-out infinite alternate}
+ #nbfx i:nth-child(2){width:38vw;height:38vw;right:-8vw;top:30vh;background:var(--glow2);animation:nbDrift2 32s ease-in-out infinite alternate}
+ #nbfx i:nth-child(3){width:30vw;height:30vw;left:30vw;bottom:-14vw;background:var(--glow1);opacity:.35;animation:nbDrift3 38s ease-in-out infinite alternate}
+ @keyframes nbDrift1{to{transform:translate(12vw,10vh) scale(1.15)}}
+ @keyframes nbDrift2{to{transform:translate(-14vw,-12vh) scale(.9)}}
+ @keyframes nbDrift3{to{transform:translate(10vw,-8vh) scale(1.2)}}
+ /* Logo 进场 + 扫光 */
+ header>img,header .logo-d,header .logo-l{animation:nbLogo .7s cubic-bezier(.2,.8,.3,1) both}
+ @keyframes nbLogo{from{opacity:0;transform:translateX(-14px) scale(.96)}to{opacity:1;transform:none}}
+ header h1{animation:nbIn .6s .12s cubic-bezier(.2,.8,.3,1) both}
+ header{overflow:hidden}
+ header::after{content:"";position:absolute;top:0;bottom:0;width:120px;left:-160px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg);animation:nbSheen 7s 1.2s ease-in-out infinite;pointer-events:none}
+ [data-theme=dark] header::after{background:linear-gradient(100deg,transparent,rgba(138,166,230,.18),transparent)}
+ @keyframes nbSheen{0%{left:-160px}22%,100%{left:110%}}
+ /* 导航：滑动的下划线 */
+ #nav{position:sticky}
+ #nav button.active,#nav .ndd.active>.ndd-t{border-bottom-color:transparent!important}
+ #nbInd{position:absolute;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--blue));box-shadow:0 0 12px rgba(114,192,108,.7);transition:left .35s cubic-bezier(.3,.8,.3,1),width .35s cubic-bezier(.3,.8,.3,1),opacity .2s;pointer-events:none}
+ /* 统计卡片：顶部亮线滑入，悬停光晕 */
+ .anim-in .stat::after{animation:nbLine .9s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--d,0ms) + 150ms)}
+ @keyframes nbLine{from{width:0;opacity:0}to{width:40%;opacity:1}}
+ .stat:hover{box-shadow:0 10px 30px -16px rgba(114,192,108,.55),0 0 0 1px rgba(114,192,108,.35)}
+ .stat:hover::after{width:100%;transition:width .5s ease}
+ .stat::after{transition:width .5s ease}
+ /* 卡片悬停：边框微光 */
+ .card:hover{border-color:color-mix(in srgb,var(--green) 28%,var(--line))}
+ /* 按钮：点击水波纹 */
+ .btn{position:relative;overflow:hidden}
+ .nb-ripple{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.22;animation:nbRipple .55s ease-out forwards;pointer-events:none}
+ @keyframes nbRipple{to{transform:scale(2.6);opacity:0}}
+ .btn.primary:hover,.btn.dark:hover{box-shadow:0 8px 22px -10px rgba(47,79,147,.8)}
+ /* 待办里需要处理的标签轻轻呼吸 */
+ .pill.warn,.pill.err{position:relative}
+ .anim-pulse .pill.warn,.anim-pulse .pill.err{animation:nbPulse 2.4s ease-in-out infinite}
+ @keyframes nbPulse{0%,100%{box-shadow:0 0 0 0 rgba(226,171,79,0)}50%{box-shadow:0 0 0 4px rgba(226,171,79,.18)}}
+ /* 表格行悬停：左侧亮条 */
+ table tr:not(:first-child):hover td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+ /* 主题切换平滑过渡 */
+ html.nb-theme-x,html.nb-theme-x *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease!important}
+ /* 成功提示：小对勾 */
+ .toast.nb-ok::before{content:"✓";display:inline-block;margin-right:8px;font-weight:900;animation:nbTick .45s cubic-bezier(.3,1.6,.5,1) both}
+ @keyframes nbTick{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+ /* 彩带 */
+ .nb-confetti{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;pointer-events:none;z-index:120;animation:nbFall linear forwards}
+ @keyframes nbFall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r));opacity:.9}}
+}
+</style>
+<script>
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 背景光晕
+  if(!document.documentElement.classList.contains('embed')){const fx=document.createElement('div');fx.id='nbfx';fx.innerHTML='<i></i><i></i><i></i>';document.body.prepend(fx)}
+  // 导航滑动下划线
+  const nav=document.getElementById('nav');let ind=null;
+  function moveInd(){if(!nav)return;if(!ind){ind=document.createElement('span');ind.id='nbInd';nav.appendChild(ind)}
+    const a=nav.querySelector(':scope > button.active')||(nav.querySelector('.ndd.active')||{}).firstElementChild||nav.querySelector('button.active');
+    if(!a){ind.style.opacity=0;return}const nr=nav.getBoundingClientRect(),r=a.getBoundingClientRect();ind.style.opacity=1;ind.style.left=(r.left-nr.left+nav.scrollLeft+10)+'px';ind.style.width=Math.max(18,r.width-20)+'px'}
+  if(nav){new MutationObserver(()=>requestAnimationFrame(moveInd)).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',moveInd);setTimeout(moveInd,60)}
+  // 按钮水波纹
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height);const s=document.createElement('span');s.className='nb-ripple';s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(()=>s.remove(),600)},{passive:true});
+  // 主题切换平滑
+  new MutationObserver(()=>{const h=document.documentElement;h.classList.add('nb-theme-x');clearTimeout(h._tx);h._tx=setTimeout(()=>h.classList.remove('nb-theme-x'),500)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  // 待办标签呼吸
+  const app=document.getElementById('app');if(app)app.classList.add('anim-pulse');
+  // 成功提示 + 重要完成时撒彩带
+  const big=/签署完成|已签署|已会签|已打款|已提交银行|支付已提交|已发送到银行|已导入|导入完成|账号已创建/;const ok=/^(已|成功|合同|账号|协议|公司签名|预设|链接已复制)/;
+  function confetti(){const cs=['#72c06c','#3d67ad','#e2ab4f','#8aa6e6','#ffffff'];for(let i=0;i<46;i++){const c=document.createElement('i');c.className='nb-confetti';c.style.left=(Math.random()*100)+'vw';c.style.background=cs[i%cs.length];c.style.setProperty('--dx',(Math.random()*30-15)+'vw');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}}
+  const t=document.getElementById('toast');if(t){let last='';new MutationObserver(()=>{if(!t.classList.contains('show'))return;const m=t.textContent;t.classList.toggle('nb-ok',ok.test(m));if(m!==last&&big.test(m))confetti();last=m}).observe(t,{attributes:true,attributeFilter:['class'],childList:true})}
+  window.nbConfetti=confetti})();
+</script>
 </body>
 </html>
