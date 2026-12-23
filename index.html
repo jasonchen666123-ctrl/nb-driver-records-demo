@@ -2483,18 +2483,9 @@ nav .navsep{display:inline-flex;align-items:center;margin:0 6px 0 14px;padding-l
 </style>
 <nav id="nav">
   <button data-tab="dash" class="active">总览</button>
-  <span class="navsep">员工存档</span>
-  <button data-tab="records">员工档案</button>
-  <span class="navsep">合同 · T4</span>
-  <button data-tab="qr">扫码入职</button>
-  <button data-tab="register">员工注册（员工端）</button>
-  <button data-tab="hr">HR 代填合同</button>
-  <button data-tab="contracts">合同</button>
-  <span class="navsep">Payroll</span>
-  <button data-tab="paydash">结算总览</button>
-  <button data-tab="payruns">结算批次</button>
-  <button data-tab="payt4a">年度 T4A</button>
-  <span class="navsep">员工</span>
+  <div class="ndd" data-g="rec"><button type="button" class="ndd-t">员工存档<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="ndd-m"><button data-tab="records">员工档案</button></div></div>
+  <div class="ndd" data-g="t4"><button type="button" class="ndd-t">合同 · T4<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="ndd-m"><button data-tab="qr">扫码入职</button><button data-tab="register">员工注册（员工端）</button><button data-tab="hr">HR 代填合同</button><button data-tab="contracts">合同</button></div></div>
+  <div class="ndd" data-g="pay"><button type="button" class="ndd-t">Payroll<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="ndd-m"><button data-tab="paydash">结算总览</button><button data-tab="payruns">结算批次</button><button data-tab="payt4a">年度 T4A</button></div></div>
   <button data-tab="portal">员工门户</button>
 </nav>
 <main id="app"></main>
@@ -3814,6 +3805,37 @@ function ensureDspDemo(){if(S.dspDemoInit)return;if(!S.accounts)S.accounts={};
     docs:{license:{no:'',exp:''},insurance:{no:'CGL-'+p.id.slice(-4),exp:p.cglExp},vehicle:{no:'',exp:''},background:{no:'',exp:''}},log:[]};log(d,'从原系统导入建档（DSP）','系统');S.drivers.push(d);S.accounts[d.id]={email:d.email,pw:pwHash('demo1234')}});
   S.dspDemoInit=true;save()}
 ensureDspDemo();
+
+/* ===== 顶部导航：分组下拉菜单 ===== */
+(function(){const nav=document.getElementById('nav');let open=null;
+  nav.querySelectorAll('.ndd').forEach(dd=>{const m=dd.querySelector('.ndd-m');m.dataset.g=dd.dataset.g;document.body.appendChild(m);dd._m=m;m._dd=dd;
+    m.querySelectorAll('button[data-tab]').forEach(b=>b.addEventListener('click',()=>{close();S.tab=b.dataset.tab;S.view=null;save();render();window.scrollTo(0,0)}))});
+  function place(dd){const t=dd.querySelector('.ndd-t'),m=dd._m;const r=t.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';const w=m.offsetWidth||200;m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'}
+  function close(){if(open){open.classList.remove('open');open._m.classList.remove('open');open=null}}
+  function show(dd){if(open&&open!==dd)close();dd.classList.add('open');dd._m.classList.add('open');open=dd;place(dd)}
+  const hov=matchMedia('(hover:hover)').matches;
+  nav.querySelectorAll('.ndd').forEach(dd=>{const t=dd.querySelector('.ndd-t');
+    t.addEventListener('click',e=>{e.stopPropagation();if(dd.classList.contains('open')&&!(dd._hoverAt&&Date.now()-dd._hoverAt<600))close();else show(dd)});
+    if(hov){let tm;const enter=()=>{clearTimeout(tm);if(!dd.classList.contains('open'))dd._hoverAt=Date.now();show(dd)},leave=()=>{tm=setTimeout(()=>{if(open===dd)close()},200)};
+      dd.addEventListener('mouseenter',enter);dd.addEventListener('mouseleave',leave);dd._m.addEventListener('mouseenter',()=>clearTimeout(tm));dd._m.addEventListener('mouseleave',leave)}});
+  document.addEventListener('click',e=>{if(open&&!open.contains(e.target)&&!open._m.contains(e.target))close()});addEventListener('resize',close);addEventListener('scroll',()=>{if(open)place(open)},{passive:true});nav.addEventListener('scroll',close,{passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  window.navGroupSync=function(){nav.querySelectorAll('.ndd').forEach(dd=>{let a=null;dd._m.querySelectorAll('button[data-tab]').forEach(b=>{const on=b.dataset.tab===S.tab;b.classList.toggle('active',on);if(on)a=b});dd.classList.toggle('active',!!a);
+    const t=dd.querySelector('.ndd-t');let cur=t.querySelector('.ndd-cur');if(!cur){cur=document.createElement('span');cur.className='ndd-cur';t.insertBefore(cur,t.querySelector('svg'))}cur.textContent=a?'· '+a.textContent:''})}})();
+const _rndNav=render;render=function(){const r=_rndNav.apply(this,arguments);if(window.navGroupSync)navGroupSync();return r};
+(function(){const st=document.createElement('style');st.textContent=`
+#nav .ndd{display:flex;align-items:stretch}
+#nav .ndd-t{display:inline-flex;align-items:center;gap:6px}
+#nav .ndd-t svg{opacity:.6;transition:transform .15s}#nav .ndd.open .ndd-t svg{transform:rotate(180deg)}
+#nav .ndd.active>.ndd-t{color:var(--strong);border-bottom-color:var(--green);text-shadow:0 0 18px rgba(114,192,108,.6)}
+#nav .ndd-cur{font-weight:500;color:var(--muted);font-size:13px}
+.ndd-m{display:none;position:fixed;z-index:80;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45);padding:6px;flex-direction:column}
+.ndd-m.open{display:flex}
+.ndd-m button{text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;color:var(--text);font:500 14px var(--f-body);cursor:pointer;white-space:nowrap}
+.ndd-m button:hover{background:var(--hover)}
+.ndd-m button.active{color:var(--green);background:var(--hover);font-weight:600}
+@media(max-width:700px){#nav .ndd-cur{display:none}.ndd-m{min-width:200px}.ndd-m button{padding:12px 14px;font-size:15px}}`;document.head.appendChild(st)})();
+if(window.navGroupSync)navGroupSync();
 
 const _rqNoRoster=renderQR;renderQR=function(){const r=_rqNoRoster.apply(this,arguments);const keep=document.querySelector('[data-grouped]');if(keep){const card=keep.closest('.card');[...app.children].forEach(ch=>{if(ch!==card&&!ch.contains(card))ch.remove()})}return r};
 render();
