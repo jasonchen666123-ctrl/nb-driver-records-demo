@@ -3645,7 +3645,8 @@ const _rdT4=renderDetail;renderDetail=function(d){_rdT4(d);if(wtype(d)!=='T4')re
 
 /* ===== HR & Payroll：结算模块、门户工资单、档案里的结算记录 ===== */
 const PAYTABS={paydash:'dash',payruns:'runs',payt4a:'t4a'};
-function payFrame(src,minH){return `<iframe class="payframe" src="${src}" style="width:100%;border:0;display:block;min-height:${minH||600}px;background:transparent" title="Payroll"></iframe>`}
+const PAY_V=Date.now().toString(36);
+function payFrame(src,minH){src+=(src.includes('?')?'&':'?')+'v='+PAY_V;return `<iframe class="payframe" src="${src}" style="width:100%;border:0;display:block;min-height:${minH||600}px;background:transparent" title="Payroll"></iframe>`}
 function renderPay(){const t=PAYTABS[S.tab]||'dash';app.innerHTML=payFrame(`payroll/?embed=1&tab=${t}&hub=${encodeURIComponent(S.hub||'all')}`,700)}
 addEventListener('message',e=>{if(e.data&&e.data.nbPayH){document.querySelectorAll('iframe.payframe').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(e.data.nbPayH+8)+'px'})}});
 function payPortalFrame(u,pv){return payFrame(`payroll/?embed=1&tab=portal&as=${encodeURIComponent(u.id)}&pv=${pv}`,420)}
