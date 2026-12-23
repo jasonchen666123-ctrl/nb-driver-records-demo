@@ -2732,7 +2732,7 @@ function renderRuns(){
   const active=S.drivers.filter(d=>d.status==='active');
   app.innerHTML=`<div class="grid split" style="grid-template-columns:minmax(240px,320px) 1fr;align-items:start">
   <div class="card"><div class="row" style="justify-content:space-between"><h2>结算批次</h2><button class="btn sm primary" id="newRun">+ 新建</button></div><p class="sub">半月一期：1–15 日、16 日–月底</p>
-    ${S.runs.slice().reverse().map(r=>`<div class="run-item ${r.id===S.selRun?'sel':''}" onclick="S.selRun='${r.id}';renderRuns()"><div><b>${esc(r.name)}</b>${r.offCycle?' <span class="pill warn" style="font-size:10px">补发</span>':''}<div class="muted" style="font-size:12px">${r.periodStart?'服务期 '+r.periodStart.slice(5)+' 至 '+r.periodEnd.slice(5)+' · ':''}付款日 ${r.payDate}</div></div><div class="right"><div>${money(runTotal(r.id))}</div><span class="pill ${st[r.status][0]}">${st[r.status][1]}</span></div></div>`).join('')}
+    ${S.runs.slice().reverse().map(r=>{const n=S.pays.filter(p=>p.runId===r.id).length;return `<div class="run-item ri-${r.status} ${r.id===S.selRun?'sel':''}" onclick="S.selRun='${r.id}';renderRuns()"><div class="ri-top"><b class="ri-name">${esc(r.name)}</b><span class="pill ${st[r.status][0]}">${st[r.status][1]}</span></div><div class="ri-meta">${r.offCycle?'<span class="pill warn ri-off">补发</span>':''}${r.periodStart?'<span>服务期 '+r.periodStart.slice(5)+' 至 '+r.periodEnd.slice(5)+'</span>':''}<span>付款日 ${r.payDate}</span></div><div class="ri-bot"><span class="ri-amt">${money(runTotal(r.id))}</span><span class="ri-n">${n} ${(function(){try{return localStorage.getItem('nb_lang')==='en'}catch(e){return false}})()?(n===1?'payee':'payees'):'人'}</span></div></div>`}).join('')}
   </div>
   <div>${taxCard()}${run?`<div class="card">
     <div class="flow"><b class="${run.status==='draft'?'on':''}">1 导入金额</b>→<b class="${run.status==='approved'?'on':''}">2 财务审批</b>→<b class="${run.status==='paid'||run.status==='sent'?'on':''}">3 银行打款</b></div>
@@ -3618,5 +3618,21 @@ body{overflow-x:clip}
   const t=document.getElementById('toast');if(t){let last='';new MutationObserver(()=>{if(!t.classList.contains('show'))return;const m=t.textContent;t.classList.toggle('nb-ok',ok.test(m));if(m!==last&&big.test(m))confetti();last=m}).observe(t,{attributes:true,attributeFilter:['class'],childList:true})}
   window.nbConfetti=confetti})();
 </script>
+<style>
+.run-item{display:block!important;position:relative;padding:14px 16px 13px 18px!important;border-radius:14px!important;overflow:hidden}
+.run-item:hover{transform:none!important;box-shadow:0 6px 18px rgba(20,40,80,.08)}
+.run-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.run-item.ri-draft::before{background:#e0a23a}.run-item.ri-approved::before,.run-item.ri-sent::before{background:#3d63b8}.run-item.ri-paid::before{background:var(--green)}
+.run-item.sel{box-shadow:0 0 0 1.5px var(--green) inset,0 6px 18px rgba(20,40,80,.08)}
+.ri-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ri-name{font-size:15.5px}
+.ri-top .pill{flex:none;font-size:11.5px}
+.ri-meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;color:var(--muted);font-size:12.5px;align-items:center}
+.ri-meta span:not(.pill)+span::before{content:"·";margin-right:10px;opacity:.6}
+.ri-off{font-size:10.5px!important;padding:1px 7px!important}
+.ri-bot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.ri-amt{font-weight:700;font-size:19px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.ri-n{color:var(--muted);font-size:12px}
+</style>
 </body>
 </html>
