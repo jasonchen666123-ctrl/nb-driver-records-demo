@@ -3838,6 +3838,57 @@ const _rndNav=render;render=function(){const r=_rndNav.apply(this,arguments);if(
 @media(max-width:700px){#nav .ndd-cur{display:none}.ndd-m{min-width:200px}.ndd-m button{padding:12px 14px;font-size:15px}}`;document.head.appendChild(st)})();
 if(window.navGroupSync)navGroupSync();
 
+// ===== 手机合同阅读：默认手机阅读版（自动换行、正常字号），可切换原版 A4 =====
+(function(){
+const st=document.createElement('style');st.textContent=`
+.ctbar{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:0 0 8px;flex-wrap:wrap}
+.ctbar .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ctbar .seg button{border:0;background:transparent;padding:6px 12px;font:600 13px var(--f-body);color:var(--muted);border-radius:0}
+.ctbar .seg button.on{background:var(--blue,#2d4a8a);color:#fff}
+.ctbar small{color:var(--muted);font-size:12px}
+.ctm{background:#fff;color:#1b2333;border-radius:10px;padding:18px 16px;font:15px/1.65 Arial,Helvetica,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.ctm .ctm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.ctm .ctm-h img{height:34px;width:auto}
+.ctm .ctm-h span{font-size:9px;color:#8a93a3;letter-spacing:.05em}
+.ctm p{margin:0 0 10px;overflow-wrap:anywhere}
+.ctm p:first-of-type strong{display:block;color:#3a7a2a;font-size:17px;line-height:1.35;padding-bottom:8px;border-bottom:2px solid #1d3a6b}
+.ctm p>strong:only-child{color:#3a7a2a;font-size:15.5px}
+.ctm table{border-collapse:separate;border-spacing:0 3px;width:100%;margin:8px 0 14px;font-size:14px}
+.ctm td{padding:7px 9px;vertical-align:top;background:#f2f4f7;border:0;overflow-wrap:anywhere;white-space:normal!important}.ctm td p{white-space:normal!important}
+.ctm td:first-child{background:#e6efe1;width:38%;font-weight:600;color:#33452c}
+.ctm td p{margin:0}
+.ctm img{max-width:100%;height:auto}
+.ctm .sigline{display:inline-block;min-width:140px;border-bottom:1px solid #1b2333}
+.ctm .cursive{font:600 20px 'Dancing Script',cursive}
+@media(max-width:700px){.ctm table,.ctm tbody,.ctm tr{display:block}.ctm tr{margin-bottom:6px;border-radius:8px;overflow:hidden}.ctm td{display:block;width:auto!important}.ctm td:first-child{padding:5px 10px;font-size:12.5px}.ctm td:last-child{background:#f6f7f9}}
+.docxview.fitw section.docx{zoom:var(--fz,1)}
+@media(max-width:700px){.docxview section.docx{zoom:var(--fz,.42)}}
+html.dark .ctm,[data-theme=dark] .ctm{box-shadow:0 2px 14px rgba(0,0,0,.4)}
+`;document.head.appendChild(st);
+const isPhone=()=>window.innerWidth<700;
+window.ctMode=window.ctMode||{};
+function bar(c,mode){return `<div class="ctbar"><div class="seg"><button data-ctm="m" class="${mode==='m'?'on':''}">手机阅读版</button><button data-ctm="a4" class="${mode==='a4'?'on':''}">原版 A4</button></div><small>${mode==='m'?'内容与原版一致，排版适配手机':'可双指放大查看'}</small></div>`}
+function fit(el){const sec=el.querySelector('section.docx');if(!sec)return;const w=sec.offsetWidth||816;const avail=el.clientWidth-20;const z=Math.min(1,Math.max(.3,avail/w));el.style.setProperty('--fz',z.toFixed(3));const wr=el.querySelector('.docx-wrapper');if(wr)wr.style.padding='10px'}
+const _t4Render=t4Render;
+t4Render=async function(c,el){
+  if(!isPhone()){const ok=await _t4Render(c,el);return ok}
+  const mode=ctMode[c.id]||'m';
+  // 外层滚动框保留，内部放工具条 + 内容
+  el.style.maxHeight='none';el.style.overflow='visible';
+  el.innerHTML=bar(c,mode)+'<div class="ctbody"></div>';
+  const body=el.querySelector('.ctbody');
+  body.style.cssText='max-height:70vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px';
+  el.querySelectorAll('[data-ctm]').forEach(b=>b.onclick=()=>{ctMode[c.id]=b.dataset.ctm;t4Render(c,el)});
+  if(mode==='m'){
+    let html='';try{html=ctHTML(c).replace(/&nbsp;|\u00a0/g,' ')}catch(e){html='<p>无法显示</p>'}
+    body.innerHTML=`<div class="ctm"><div class="ctm-h"><img src="${(document.querySelector('header img')||{}).src||''}" alt=""><span>PRIVATE AND CONFIDENTIAL</span></div>${html}</div>`;
+    body.querySelectorAll('.ctm-h img').forEach(i=>{if(!i.getAttribute('src'))i.remove()});
+    return true}
+  body.style.background='#e9edf3';
+  const ok=await _t4Render(c,body);body.classList.add('fitw');requestAnimationFrame(()=>fit(body));return ok};
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{document.querySelectorAll('.docxview').forEach(fit)},150)});
+})();
+
 const _rqNoRoster=renderQR;renderQR=function(){const r=_rqNoRoster.apply(this,arguments);const keep=document.querySelector('[data-grouped]');if(keep){const card=keep.closest('.card');[...app.children].forEach(ch=>{if(ch!==card&&!ch.contains(card))ch.remove()})}return r};
 render();
 </script>
