@@ -3475,7 +3475,7 @@ window.nbTr=tr;
 function attrs(el){['placeholder','title','aria-label'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(v&&CJ.test(v))el.setAttribute(a,tr(v))})}
 function walk(root){if(root.nodeType===1){attrs(root);root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(attrs)}
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const p=n.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'))continue;if(CJ.test(n.nodeValue))n.nodeValue=tr(n.nodeValue)}}
-const mo=new MutationObserver(ms=>{mo.disconnect();ms.forEach(m=>{if(m.type==='characterData'){if(CJ.test(m.target.nodeValue))m.target.nodeValue=tr(m.target.nodeValue)}else m.addedNodes.forEach(n=>{if(n.nodeType===3){if(CJ.test(n.nodeValue))n.nodeValue=tr(n.nodeValue)}else if(n.nodeType===1)walk(n)})});go()});
+const mo=new MutationObserver(ms=>{mo.disconnect();const sk=n=>{const q=n&&n.parentNode;return q&&(q.nodeName==='SCRIPT'||q.nodeName==='STYLE')};ms.forEach(m=>{if(m.type==='characterData'){if(!sk(m.target)&&CJ.test(m.target.nodeValue))m.target.nodeValue=tr(m.target.nodeValue)}else m.addedNodes.forEach(n=>{if(n.nodeType===3){if(!sk(n)&&CJ.test(n.nodeValue))n.nodeValue=tr(n.nodeValue)}else if(n.nodeType===1&&n.nodeName!=='SCRIPT'&&n.nodeName!=='STYLE')walk(n)})});go()});
 function go(){mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
 walk(document.body);go();document.title=tr(document.title);
 const A=window.alert.bind(window),C=window.confirm.bind(window),P=window.prompt.bind(window);window.alert=m=>A(tr(String(m)));window.confirm=m=>C(tr(String(m)));window.prompt=(m,d)=>P(tr(String(m)),d);
