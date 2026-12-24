@@ -5,7 +5,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -46,7 +46,7 @@
   ],
   "html": "templates/t4/AB_Back_Office_Hourly.html",
   "docx": "templates/t4/AB_Back_Office_Hourly.docx",
-  "src": "AB_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "AB_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "AB_Back_Office_Salaried",
@@ -54,7 +54,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -95,7 +95,7 @@
   ],
   "html": "templates/t4/AB_Back_Office_Salaried.html",
   "docx": "templates/t4/AB_Back_Office_Salaried.docx",
-  "src": "AB_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "AB_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "AB_Business_Development",
@@ -103,7 +103,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -142,7 +142,7 @@
   ],
   "html": "templates/t4/AB_Business_Development.html",
   "docx": "templates/t4/AB_Business_Development.docx",
-  "src": "AB_NB_Business_Development_V2026.13_EN.docx"
+  "src": "AB_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "AB_Driver_Hourly",
@@ -150,7 +150,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -195,7 +195,7 @@
   ],
   "html": "templates/t4/AB_Driver_Hourly.html",
   "docx": "templates/t4/AB_Driver_Hourly.docx",
-  "src": "AB_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "AB_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "AB_Warehouse_Hourly",
@@ -203,7 +203,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -244,7 +244,7 @@
   ],
   "html": "templates/t4/AB_Warehouse_Hourly.html",
   "docx": "templates/t4/AB_Warehouse_Hourly.docx",
-  "src": "AB_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "AB_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "BC_Back_Office_Hourly",
@@ -252,7 +252,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -303,7 +303,7 @@
   ],
   "html": "templates/t4/BC_Back_Office_Hourly.html",
   "docx": "templates/t4/BC_Back_Office_Hourly.docx",
-  "src": "BC_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "BC_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "BC_Back_Office_Salaried",
@@ -311,7 +311,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -362,7 +362,7 @@
   ],
   "html": "templates/t4/BC_Back_Office_Salaried.html",
   "docx": "templates/t4/BC_Back_Office_Salaried.docx",
-  "src": "BC_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "BC_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "BC_Business_Development",
@@ -370,7 +370,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -419,7 +419,7 @@
   ],
   "html": "templates/t4/BC_Business_Development.html",
   "docx": "templates/t4/BC_Business_Development.docx",
-  "src": "BC_NB_Business_Development_V2026.13_EN.docx"
+  "src": "BC_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "BC_Driver_Hourly",
@@ -427,7 +427,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -482,7 +482,7 @@
   ],
   "html": "templates/t4/BC_Driver_Hourly.html",
   "docx": "templates/t4/BC_Driver_Hourly.docx",
-  "src": "BC_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "BC_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "BC_Warehouse_Hourly",
@@ -490,7 +490,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -541,7 +541,7 @@
   ],
   "html": "templates/t4/BC_Warehouse_Hourly.html",
   "docx": "templates/t4/BC_Warehouse_Hourly.docx",
-  "src": "BC_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "BC_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "MB_Back_Office_Hourly",
@@ -549,7 +549,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -574,7 +574,7 @@
   ],
   "html": "templates/t4/MB_Back_Office_Hourly.html",
   "docx": "templates/t4/MB_Back_Office_Hourly.docx",
-  "src": "MB_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "MB_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "MB_Back_Office_Salaried",
@@ -582,7 +582,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -607,7 +607,7 @@
   ],
   "html": "templates/t4/MB_Back_Office_Salaried.html",
   "docx": "templates/t4/MB_Back_Office_Salaried.docx",
-  "src": "MB_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "MB_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "MB_Business_Development",
@@ -615,7 +615,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -638,7 +638,7 @@
   ],
   "html": "templates/t4/MB_Business_Development.html",
   "docx": "templates/t4/MB_Business_Development.docx",
-  "src": "MB_NB_Business_Development_V2026.13_EN.docx"
+  "src": "MB_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "MB_Driver_Hourly",
@@ -646,7 +646,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -675,7 +675,7 @@
   ],
   "html": "templates/t4/MB_Driver_Hourly.html",
   "docx": "templates/t4/MB_Driver_Hourly.docx",
-  "src": "MB_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "MB_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "MB_Warehouse_Hourly",
@@ -683,7 +683,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -708,7 +708,7 @@
   ],
   "html": "templates/t4/MB_Warehouse_Hourly.html",
   "docx": "templates/t4/MB_Warehouse_Hourly.docx",
-  "src": "MB_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "MB_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NB_Back_Office_Hourly",
@@ -716,7 +716,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -741,7 +741,7 @@
   ],
   "html": "templates/t4/NB_Back_Office_Hourly.html",
   "docx": "templates/t4/NB_Back_Office_Hourly.docx",
-  "src": "NB_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "NB_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NB_Back_Office_Salaried",
@@ -749,7 +749,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -774,7 +774,7 @@
   ],
   "html": "templates/t4/NB_Back_Office_Salaried.html",
   "docx": "templates/t4/NB_Back_Office_Salaried.docx",
-  "src": "NB_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "NB_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "NB_Business_Development",
@@ -782,7 +782,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -805,7 +805,7 @@
   ],
   "html": "templates/t4/NB_Business_Development.html",
   "docx": "templates/t4/NB_Business_Development.docx",
-  "src": "NB_NB_Business_Development_V2026.13_EN.docx"
+  "src": "NB_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "NB_Driver_Hourly",
@@ -813,7 +813,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -842,7 +842,7 @@
   ],
   "html": "templates/t4/NB_Driver_Hourly.html",
   "docx": "templates/t4/NB_Driver_Hourly.docx",
-  "src": "NB_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "NB_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NB_Warehouse_Hourly",
@@ -850,7 +850,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -875,7 +875,7 @@
   ],
   "html": "templates/t4/NB_Warehouse_Hourly.html",
   "docx": "templates/t4/NB_Warehouse_Hourly.docx",
-  "src": "NB_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "NB_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NS_Back_Office_Hourly",
@@ -883,7 +883,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -914,7 +914,7 @@
   ],
   "html": "templates/t4/NS_Back_Office_Hourly.html",
   "docx": "templates/t4/NS_Back_Office_Hourly.docx",
-  "src": "NS_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "NS_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NS_Back_Office_Salaried",
@@ -922,7 +922,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -953,7 +953,7 @@
   ],
   "html": "templates/t4/NS_Back_Office_Salaried.html",
   "docx": "templates/t4/NS_Back_Office_Salaried.docx",
-  "src": "NS_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "NS_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "NS_Business_Development",
@@ -961,7 +961,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -990,7 +990,7 @@
   ],
   "html": "templates/t4/NS_Business_Development.html",
   "docx": "templates/t4/NS_Business_Development.docx",
-  "src": "NS_NB_Business_Development_V2026.13_EN.docx"
+  "src": "NS_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "NS_Driver_Hourly",
@@ -998,7 +998,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1033,7 +1033,7 @@
   ],
   "html": "templates/t4/NS_Driver_Hourly.html",
   "docx": "templates/t4/NS_Driver_Hourly.docx",
-  "src": "NS_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "NS_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "NS_Warehouse_Hourly",
@@ -1041,7 +1041,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1072,7 +1072,7 @@
   ],
   "html": "templates/t4/NS_Warehouse_Hourly.html",
   "docx": "templates/t4/NS_Warehouse_Hourly.docx",
-  "src": "NS_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "NS_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "ON_Back_Office_Hourly",
@@ -1080,7 +1080,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1111,7 +1111,7 @@
   ],
   "html": "templates/t4/ON_Back_Office_Hourly.html",
   "docx": "templates/t4/ON_Back_Office_Hourly.docx",
-  "src": "ON_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "ON_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "ON_Back_Office_Salaried",
@@ -1119,7 +1119,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1150,7 +1150,7 @@
   ],
   "html": "templates/t4/ON_Back_Office_Salaried.html",
   "docx": "templates/t4/ON_Back_Office_Salaried.docx",
-  "src": "ON_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "ON_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "ON_Business_Development",
@@ -1158,7 +1158,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1187,7 +1187,7 @@
   ],
   "html": "templates/t4/ON_Business_Development.html",
   "docx": "templates/t4/ON_Business_Development.docx",
-  "src": "ON_NB_Business_Development_V2026.13_EN.docx"
+  "src": "ON_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "ON_Driver_Hourly",
@@ -1195,7 +1195,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1230,7 +1230,7 @@
   ],
   "html": "templates/t4/ON_Driver_Hourly.html",
   "docx": "templates/t4/ON_Driver_Hourly.docx",
-  "src": "ON_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "ON_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "ON_Warehouse_Hourly",
@@ -1238,7 +1238,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1269,7 +1269,7 @@
   ],
   "html": "templates/t4/ON_Warehouse_Hourly.html",
   "docx": "templates/t4/ON_Warehouse_Hourly.docx",
-  "src": "ON_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "ON_NB_Warehouse_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "QC_Back_Office_Hourly",
@@ -1277,7 +1277,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "CONTRAT D’EMPLOI – POSTE ADMINISTRATIF – RÉMUNÉRATION HORAIRE",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "FR-EN",
   "sites": [
    [
@@ -1308,7 +1308,7 @@
   ],
   "html": "templates/t4/QC_Back_Office_Hourly.html",
   "docx": "templates/t4/QC_Back_Office_Hourly.docx",
-  "src": "QC_NB_Back_Office_Hourly_V2026.13_FR-EN.docx"
+  "src": "QC_NB_Back_Office_Hourly_V2026.15_FR-EN.docx"
  },
  {
   "key": "QC_Back_Office_Salaried",
@@ -1316,7 +1316,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "CONTRAT D’EMPLOI – POSTE ADMINISTRATIF – SALAIRE ANNUEL",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "FR-EN",
   "sites": [
    [
@@ -1347,7 +1347,7 @@
   ],
   "html": "templates/t4/QC_Back_Office_Salaried.html",
   "docx": "templates/t4/QC_Back_Office_Salaried.docx",
-  "src": "QC_NB_Back_Office_Salaried_V2026.13_FR-EN.docx"
+  "src": "QC_NB_Back_Office_Salaried_V2026.15_FR-EN.docx"
  },
  {
   "key": "QC_Business_Development",
@@ -1355,7 +1355,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "CONTRAT D’EMPLOI – DÉVELOPPEMENT DES AFFAIRES",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "FR-EN",
   "sites": [
    [
@@ -1384,7 +1384,7 @@
   ],
   "html": "templates/t4/QC_Business_Development.html",
   "docx": "templates/t4/QC_Business_Development.docx",
-  "src": "QC_NB_Business_Development_V2026.13_FR-EN.docx"
+  "src": "QC_NB_Business_Development_V2026.15_FR-EN.docx"
  },
  {
   "key": "QC_Driver_Hourly",
@@ -1392,7 +1392,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "CONTRAT D’EMPLOI – CHAUFFEUR – RÉMUNÉRATION HORAIRE",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "FR-EN",
   "sites": [
    [
@@ -1427,7 +1427,7 @@
   ],
   "html": "templates/t4/QC_Driver_Hourly.html",
   "docx": "templates/t4/QC_Driver_Hourly.docx",
-  "src": "QC_NB_Driver_Hourly_V2026.13_FR-EN.docx"
+  "src": "QC_NB_Driver_Hourly_V2026.15_FR-EN.docx"
  },
  {
   "key": "QC_Warehouse_Hourly",
@@ -1435,7 +1435,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "CONTRAT D’EMPLOI – PRÉPOSÉ(E) D’ENTREPÔT – RÉMUNÉRATION HORAIRE",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "FR-EN",
   "sites": [
    [
@@ -1466,7 +1466,7 @@
   ],
   "html": "templates/t4/QC_Warehouse_Hourly.html",
   "docx": "templates/t4/QC_Warehouse_Hourly.docx",
-  "src": "QC_NB_Warehouse_Hourly_V2026.13_FR-EN.docx"
+  "src": "QC_NB_Warehouse_Hourly_V2026.15_FR-EN.docx"
  },
  {
   "key": "SK_Back_Office_Hourly",
@@ -1474,7 +1474,7 @@
   "role": "Back_Office_Hourly",
   "roleZh": "后台（时薪）",
   "title": "HOURLY BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1505,7 +1505,7 @@
   ],
   "html": "templates/t4/SK_Back_Office_Hourly.html",
   "docx": "templates/t4/SK_Back_Office_Hourly.docx",
-  "src": "SK_NB_Back_Office_Hourly_V2026.13_EN.docx"
+  "src": "SK_NB_Back_Office_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "SK_Back_Office_Salaried",
@@ -1513,7 +1513,7 @@
   "role": "Back_Office_Salaried",
   "roleZh": "后台（年薪）",
   "title": "SALARIED BACK-OFFICE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1544,7 +1544,7 @@
   ],
   "html": "templates/t4/SK_Back_Office_Salaried.html",
   "docx": "templates/t4/SK_Back_Office_Salaried.docx",
-  "src": "SK_NB_Back_Office_Salaried_V2026.13_EN.docx"
+  "src": "SK_NB_Back_Office_Salaried_V2026.15_EN.docx"
  },
  {
   "key": "SK_Business_Development",
@@ -1552,7 +1552,7 @@
   "role": "Business_Development",
   "roleZh": "BD（底薪+提成）",
   "title": "BUSINESS DEVELOPMENT EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1581,7 +1581,7 @@
   ],
   "html": "templates/t4/SK_Business_Development.html",
   "docx": "templates/t4/SK_Business_Development.docx",
-  "src": "SK_NB_Business_Development_V2026.13_EN.docx"
+  "src": "SK_NB_Business_Development_V2026.15_EN.docx"
  },
  {
   "key": "SK_Driver_Hourly",
@@ -1589,7 +1589,7 @@
   "role": "Driver_Hourly",
   "roleZh": "司机（时薪）",
   "title": "HOURLY DRIVER EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1624,7 +1624,7 @@
   ],
   "html": "templates/t4/SK_Driver_Hourly.html",
   "docx": "templates/t4/SK_Driver_Hourly.docx",
-  "src": "SK_NB_Driver_Hourly_V2026.13_EN.docx"
+  "src": "SK_NB_Driver_Hourly_V2026.15_EN.docx"
  },
  {
   "key": "SK_Warehouse_Hourly",
@@ -1632,7 +1632,7 @@
   "role": "Warehouse_Hourly",
   "roleZh": "仓库（时薪）",
   "title": "HOURLY WAREHOUSE ASSOCIATE EMPLOYMENT AGREEMENT",
-  "version": "V2026.13",
+  "version": "V2026.15",
   "lang": "EN",
   "sites": [
    [
@@ -1663,6 +1663,6 @@
   ],
   "html": "templates/t4/SK_Warehouse_Hourly.html",
   "docx": "templates/t4/SK_Warehouse_Hourly.docx",
-  "src": "SK_NB_Warehouse_Hourly_V2026.13_EN.docx"
+  "src": "SK_NB_Warehouse_Hourly_V2026.15_EN.docx"
  }
 ]
