@@ -2779,7 +2779,7 @@ function renderT4A(){
   <div class="card"><h2>付款方信息</h2><p class="sub">印在每张 T4A 上，并用于 XML 申报</p><div class="grid">
     ${[['name','公司法定名称'],['bn','BN（RZ 账户）'],['addr','地址'],['city','城市'],['prov','省份'],['postal','邮编'],['contact','联系人'],['phone','电话']].map(([k,l])=>`<div><label>${l}</label><input data-p="${k}" value="${esc(P[k])}"></div>`).join('')}</div></div>
   <div class="card"><div class="row" style="justify-content:space-between"><h2>司机明细</h2>${hubSel('thub',S.hub)}</div><div class="tbl-wrap"><table><tr><th>编号</th><th>姓名</th><th>SIN</th><th>省</th><th class="right">Box 048</th><th>是否开具</th><th>交付方式</th><th></th></tr>
-    ${rows.filter(x=>S.hub==='all'||hubOf(x.d)===S.hub).map(x=>`<tr><td class="mono">${x.d.id}</td><td>${esc(pName(x.d))}</td><td class=\"mono\">${x.d.isDSP&&x.d.entity!=='sole'?'BN '+esc(x.d.bn||(x.d.gst||'').slice(0,9)||'—'):maskSin(x.d.sin)}</td><td>${x.d.prov}</td><td class="right"><b>${money(x.a)}</b></td><td>${x.a>500?'<span class="pill ok">需开具</span>':'<span class="pill gray">≤ $500</span>'}</td><td>${x.a>500?(x.d.econsent?'司机端下载':'<span class="pill info">邮寄</span>'):''}</td><td class="right">${x.a>500?`<button class="btn sm" onclick="genPDF('${x.d.id}')">PDF</button>`:''}</td></tr>`).join('')}
+    ${rows.filter(x=>S.hub==='all'||hubOf(x.d)===S.hub).map(x=>`<tr><td class="mono">${x.d.id}</td><td>${esc(pName(x.d))}</td><td class=\"mono\">${x.d.isDSP&&x.d.entity!=='sole'?'BN '+esc(x.d.bn||(x.d.gst||'').slice(0,9)||'—'):maskSin(x.d.sin)}</td><td>${x.d.prov}</td><td class="right"><b>${money(x.a)}</b></td><td>${x.a>500?'<span class="pill ok">需开具</span>':'<span class="pill gray">≤ $500</span>'}</td><td>${x.a>500?(x.d.econsent?'<span class="pill ok">司机端下载</span>':'<span class="pill info">邮寄</span>'):''}</td><td class="right">${x.a>500?`<button class="btn sm" onclick="genPDF('${x.d.id}')">PDF</button>`:''}</td></tr>`).join('')}
   </table></div></div>`;
   document.getElementById('thub').onchange=e=>{setHub(e.target.value)};document.getElementById('yr').onchange=e=>{S.year=e.target.value;save();renderT4A()};
   app.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{S.payer[i.dataset.p]=i.value;save()});
@@ -3656,5 +3656,33 @@ body{overflow-x:clip}
 .exdd-m b{display:block;font-size:13.5px}.exdd-m small{color:var(--muted);font-size:11.5px}
 </style>
 <script>function exddClose(){document.querySelectorAll(".exdd.open").forEach(e=>e.classList.remove("open"))}document.addEventListener("click",e=>{if(!e.target.closest(".exdd"))exddClose()});document.addEventListener("keydown",e=>{if(e.key==="Escape")exddClose()})</script>
+<style>
+td.nb-c,th.nb-c{text-align:center!important}
+td.nb-c .pill{min-width:46px;justify-content:center;text-align:center}
+td.nb-c{white-space:nowrap}
+td.mono{white-space:nowrap}
+a.btn{text-decoration:none!important}
+table td,table th{vertical-align:middle}
+th.nb-r,td.nb-r{text-align:right!important}
+td.nb-r{font-variant-numeric:tabular-nums}
+</style>
+<script>
+(function(){
+  const onlyPill=td=>{const k=[...td.childNodes].filter(n=>!(n.nodeType===3&&!n.textContent.trim()));return k.length>0&&k.every(n=>n.nodeType===1&&n.classList&&(n.classList.contains('pill')||n.tagName==='BR'))&&k.filter(n=>n.classList&&n.classList.contains('pill')).length>=1};
+  const money=/^[-−]?\s*(CA)?\$\s?[\d,]+(\.\d+)?$|^[\d,]+\.\d{2}$/;
+  function fix(t){if(t.dataset.nbfix==='1'&&t.rows.length==t.dataset.nbn)return;t.dataset.nbfix='1';t.dataset.nbn=t.rows.length;
+    const rows=[...t.rows];if(rows.length<2)return;const head=rows[0];const body=rows.slice(1).filter(r=>r.cells.length===head.cells.length);if(!body.length)return;
+    const neu=c=>/^[—–\-✓✔✗×]$/.test(c.textContent.trim())&&!c.querySelector('button,input,select');
+    for(let i=0;i<head.cells.length;i++){const all=body.map(r=>r.cells[i]).filter(c=>c&&c.textContent.trim());if(!all.length)continue;const cells=all.filter(c=>!neu(c));
+      const add=k=>{head.cells[i].classList.add(k);body.forEach(r=>r.cells[i]&&r.cells[i].classList.add(k))};
+      if(head.cells[i].classList.contains('right'))continue;
+      if(!cells.length||cells.every(onlyPill))add('nb-c');
+      else if(cells.every(c=>money.test(c.textContent.trim())))add('nb-r');
+      else if(cells.every(c=>c.textContent.trim().length<=3&&!c.querySelector('button,input,select,a'))&&all.length>1)add('nb-c')}}
+  let q=0;function run(){q=0;document.querySelectorAll('table').forEach(t=>{try{fix(t)}catch(e){}})}
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
+
 </body>
 </html>

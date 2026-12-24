@@ -3119,7 +3119,7 @@ function renderContracts(){ensureContracts();
   <div class="card"><div class="row" style="justify-content:space-between"><h2>签署记录</h2><div class="row"><select id="ct_t" style="width:auto"><option value="all">全部类型</option><option value="T4" ${ctType==='T4'?'selected':''}>T4 员工</option><option value="T4A" ${ctType==='T4A'?'selected':''}>T4A 承包人</option></select>
     <select id="ct_s" style="width:auto"><option value="all">全部状态</option>${Object.entries(CST).map(([k,v])=>`<option value="${k}" ${ctSt===k?'selected':''}>${v[1]}</option>`).join('')}</select></div></div>
     <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>合同编号</th><th>人员</th><th>类型</th><th>模板</th><th>员工签署</th><th>公司会签</th><th>状态</th><th></th></tr>
-    ${list.map(c=>{const d=drv(c.driverId)||{};return `<tr><td class="mono">${c.id}</td><td><a href="#" onclick="go('records','${d.id}');return false" style="color:inherit"><b>${esc(d.last)}, ${esc(d.first)}</b></a> <span class="muted mono">${d.id}</span></td><td>${typePill({type:c.type})}</td><td>${esc(c.tplName)} v${c.ver}</td><td class="mono">${c.signedAt||'—'}</td><td class="mono">${c.csAt?(c.csAuto?'自动 ':'')+c.csAt:'—'}</td><td><span class="pill ${CST[c.status][0]}">${CST[c.status][1]}</span></td>
+    ${list.map(c=>{const d=drv(c.driverId)||{};return `<tr><td class="mono">${c.id}</td><td><a href="#" onclick="go('records','${d.id}');return false" style="color:inherit"><b>${esc(d.last)}, ${esc(d.first)}</b></a> <span class="muted mono" style="white-space:nowrap">${d.id}</span></td><td>${typePill({type:c.type})}</td><td>${esc(c.tplName)} v${c.ver}</td><td class="mono">${c.signedAt||'—'}</td><td class="mono">${c.csAt?(c.csAuto?'自动 ':'')+c.csAt:'—'}</td><td><span class="pill ${CST[c.status][0]}">${CST[c.status][1]}</span></td>
       <td class="right">${c.status==='signed'?`<button class="btn sm dark" onclick="manualCS('${c.id}')">会签</button> `:''}<button class="btn sm" onclick="contractPDF('${c.id}')">PDF</button></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">暂无记录</td></tr>'}</table></div></div>
   <div class="card"><h2>公司签署人与自动会签</h2><p class="sub">员工签署后，若档案已审核通过（或之后审核通过时），系统自动以下面的签署人会签。</p><div class="grid"><div><label>签署人姓名</label><input id="sg_name" value="${esc(S.signer.name)}"></div><div><label>职务</label><input id="sg_title" value="${esc(S.signer.title)}"></div><div><label>公司名称</label><input id="co_name" value="${esc(S.company.name)}"></div><div><label>公司地址</label><input id="co_addr" value="${esc(S.company.addr)}"></div></div>
     ${signerSigBox()}${hubSignerBox()}<label class="check"><input type="checkbox" id="sg_auto" ${S.signer.auto?'checked':''}> 启用自动会签</label><button class="btn primary" id="sg_save">保存</button></div>`;
@@ -4103,5 +4103,33 @@ body{overflow-x:clip}
   const t=document.getElementById('toast');if(t){let last='';new MutationObserver(()=>{if(!t.classList.contains('show'))return;const m=t.textContent;t.classList.toggle('nb-ok',ok.test(m));if(m!==last&&big.test(m))confetti();last=m}).observe(t,{attributes:true,attributeFilter:['class'],childList:true})}
   window.nbConfetti=confetti})();
 </script>
+<style>
+td.nb-c,th.nb-c{text-align:center!important}
+td.nb-c .pill{min-width:46px;justify-content:center;text-align:center}
+td.nb-c{white-space:nowrap}
+td.mono{white-space:nowrap}
+a.btn{text-decoration:none!important}
+table td,table th{vertical-align:middle}
+th.nb-r,td.nb-r{text-align:right!important}
+td.nb-r{font-variant-numeric:tabular-nums}
+</style>
+<script>
+(function(){
+  const onlyPill=td=>{const k=[...td.childNodes].filter(n=>!(n.nodeType===3&&!n.textContent.trim()));return k.length>0&&k.every(n=>n.nodeType===1&&n.classList&&(n.classList.contains('pill')||n.tagName==='BR'))&&k.filter(n=>n.classList&&n.classList.contains('pill')).length>=1};
+  const money=/^[-−]?\s*(CA)?\$\s?[\d,]+(\.\d+)?$|^[\d,]+\.\d{2}$/;
+  function fix(t){if(t.dataset.nbfix==='1'&&t.rows.length==t.dataset.nbn)return;t.dataset.nbfix='1';t.dataset.nbn=t.rows.length;
+    const rows=[...t.rows];if(rows.length<2)return;const head=rows[0];const body=rows.slice(1).filter(r=>r.cells.length===head.cells.length);if(!body.length)return;
+    const neu=c=>/^[—–\-✓✔✗×]$/.test(c.textContent.trim())&&!c.querySelector('button,input,select');
+    for(let i=0;i<head.cells.length;i++){const all=body.map(r=>r.cells[i]).filter(c=>c&&c.textContent.trim());if(!all.length)continue;const cells=all.filter(c=>!neu(c));
+      const add=k=>{head.cells[i].classList.add(k);body.forEach(r=>r.cells[i]&&r.cells[i].classList.add(k))};
+      if(head.cells[i].classList.contains('right'))continue;
+      if(!cells.length||cells.every(onlyPill))add('nb-c');
+      else if(cells.every(c=>money.test(c.textContent.trim())))add('nb-r');
+      else if(cells.every(c=>c.textContent.trim().length<=3&&!c.querySelector('button,input,select,a'))&&all.length>1)add('nb-c')}}
+  let q=0;function run(){q=0;document.querySelectorAll('table').forEach(t=>{try{fix(t)}catch(e){}})}
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
+
 </body>
 </html>
