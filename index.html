@@ -2424,7 +2424,7 @@ tr:hover td{background:var(--hover)}
 .flow b.on{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700;box-shadow:0 0 16px rgba(114,192,108,.4)}
 .hero-card{position:relative;overflow:hidden;color:#fff;border:none!important;background:linear-gradient(135deg,var(--brand-blue-2),var(--brand-blue))!important}
 .hero-card::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
-.hero-card::after{content:"";position:absolute;right:-20px;bottom:-50px;width:70%;height:90px;background:linear-gradient(90deg,var(--green-2),#4d8f4c);transform:rotate(-6deg);opacity:.9}
+.hero-card::after{content:"";position:absolute;right:0;bottom:0;width:65%;height:100%;background:linear-gradient(90deg,var(--green-2),#4d8f4c);clip-path:polygon(0 100%,100% 22%,100% 100%);opacity:.9;pointer-events:none}@media(max-width:700px){.hero-card::after{width:80%;clip-path:polygon(0 100%,100% 62%,100% 100%)}}
 .hero-card>*{position:relative;z-index:1}
 .hero-card .btn{color:#fff;border-color:rgba(255,255,255,.55)}.hero-card .btn:hover{background:rgba(255,255,255,.12);border-color:#fff}
 .big-num{font:900 italic 40px/1 var(--f-display);font-stretch:112%;margin:8px 0 12px;font-variant-numeric:tabular-nums}
