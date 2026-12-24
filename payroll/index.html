@@ -2754,7 +2754,7 @@ function renderRuns(){
       <div style="flex:2;min-width:140px"><label>原因 / 备注</label><input id="a_note" placeholder="如：奖金、设备扣款"></div>
       <button class="btn dark" id="a_add">添加</button></div><div id="a_err" style="color:var(--err);font-size:12px;min-height:16px;margin-top:4px"></div>`:'<p class="note" style="margin-top:14px">已锁定：不能再改原单。如需更正，请在下一期添加调整项。</p>'}
     <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row">${hubSel('rhub',S.hub)}${S.hub!=='all'?`<span class="muted" style="font-size:13px">显示 ${new Set(pays.map(p=>p.driverId)).size} 人 · 小计 ${money(pays.reduce((a,p)=>a+p.amount,0))}</span>`:''}</div></div><div class="tbl-wrap" style="margin-top:10px"><table class="g2n"><tr><th>司机</th><th>姓名</th><th>明细</th><th class="right">Gross</th><th class="right">扣款</th><th class="right">GST/HST</th><th class="right">Net</th><th></th></tr>${g2nRows(pays,run)}</table></div><p class="muted" style="font-size:12px">${taxNote()}</p></div>${run.status!=='draft'?payPanel(run):''}`:'<div class="card">暂无批次</div>'}</div></div>`;
-  {const rh=document.getElementById('rhub');if(rh)rh.onchange=e=>{setHub(e.target.value)}}document.getElementById('newRun').onclick=openNewRun;
+  {const rh=document.getElementById('rhub');if(rh)rh.onchange=e=>{setHub(e.target.value)}}document.getElementById('newRun').onclick=()=>openNewRun();
   if(run&&run.status==='draft'){
     document.getElementById('a_add').onclick=()=>{const amt=parseFloat(document.getElementById('a_amt').value);const note=document.getElementById('a_note').value.trim();const er=document.getElementById('a_err');
       if(isNaN(amt)||amt===0){er.textContent='请输入金额';return}if(amt<0&&!note){er.textContent='扣款必须填写原因';return}
