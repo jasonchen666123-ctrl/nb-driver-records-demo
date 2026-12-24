@@ -3903,6 +3903,8 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>
 (function(){const _st=selfTableHTML;selfTableHTML=function(){let h=_st.apply(this,arguments);return h.replace(/(<label class="tf-ck">[\s\S]*?<\/label>)(\s*[^<]*[^<\s])/g,'<span class="tf-opt">$1$2</span> ')};
  const st=document.createElement('style');st.textContent='.tf-opt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:2px 14px 2px 0}';document.head.appendChild(st)})();
 
+(function(){const st=document.createElement('style');st.textContent='.docx-wrapper header,.docx-wrapper footer,section.docx header,section.docx footer{position:static!important;display:block!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;box-shadow:none!important;border:0!important;overflow:visible!important;z-index:auto!important;top:auto!important;animation:none!important;gap:0!important;min-width:0!important}.docx-wrapper header::before,.docx-wrapper header::after,section.docx header::before,section.docx header::after{content:none!important;display:none!important}';document.head.appendChild(st)})();
+
 const _rqNoRoster=renderQR;renderQR=function(){const r=_rqNoRoster.apply(this,arguments);const keep=document.querySelector('[data-grouped]');if(keep){const card=keep.closest('.card');[...app.children].forEach(ch=>{if(ch!==card&&!ch.contains(card))ch.remove()})}return r};
 render();
 </script>
