@@ -4116,13 +4116,13 @@ td.nb-r{font-variant-numeric:tabular-nums}
 <script>
 (function(){
   const onlyPill=td=>{const k=[...td.childNodes].filter(n=>!(n.nodeType===3&&!n.textContent.trim()));return k.length>0&&k.every(n=>n.nodeType===1&&n.classList&&(n.classList.contains('pill')||n.tagName==='BR'))&&k.filter(n=>n.classList&&n.classList.contains('pill')).length>=1};
-  const money=/^[-−]?\s*(CA)?\$\s?[\d,]+(\.\d+)?$|^[\d,]+\.\d{2}$/;
+  const money=/^[-−]?\s*(CA)?\$\s?[-−]?[\d,]+(\.\d+)?$|^[-−]?[\d,]+\.\d{2}$/;
   function fix(t){if(t.dataset.nbfix==='1'&&t.rows.length==t.dataset.nbn)return;t.dataset.nbfix='1';t.dataset.nbn=t.rows.length;
     const rows=[...t.rows];if(rows.length<2)return;const head=rows[0];const body=rows.slice(1).filter(r=>r.cells.length===head.cells.length);if(!body.length)return;
     const neu=c=>/^[—–\-✓✔✗×]$/.test(c.textContent.trim())&&!c.querySelector('button,input,select');
     for(let i=0;i<head.cells.length;i++){const all=body.map(r=>r.cells[i]).filter(c=>c&&c.textContent.trim());if(!all.length)continue;const cells=all.filter(c=>!neu(c));
       const add=k=>{head.cells[i].classList.add(k);body.forEach(r=>r.cells[i]&&r.cells[i].classList.add(k))};
-      if(head.cells[i].classList.contains('right'))continue;
+      if(head.cells[i].classList.contains('right')||head.cells[i].classList.contains('num')||all.some(c=>c.classList.contains('right')||c.classList.contains('num')||/right|end/.test(c.style.textAlign||''))){add('nb-r');continue}
       if(!cells.length||cells.every(onlyPill))add('nb-c');
       else if(cells.every(c=>money.test(c.textContent.trim())))add('nb-r');
       else if(cells.every(c=>c.textContent.trim().length<=3&&!c.querySelector('button,input,select,a'))&&all.length>1)add('nb-c')}}

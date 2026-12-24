@@ -2494,7 +2494,7 @@ function sinValid(s){s=(s||'').replace(/\D/g,'');if(s.length!==9)return false;le
 function makeSin(r){let b=String(1+Math.floor(r()*7));for(let i=0;i<7;i++)b+=Math.floor(r()*10);for(let c=0;c<10;c++){if(sinValid(b+c))return b+c}return '046454286'}
 function fmtSin(s){s=s.replace(/\D/g,'');return s.slice(0,3)+' '+s.slice(3,6)+' '+s.slice(6)}
 function maskSin(s){s=s.replace(/\D/g,'');return '*** *** '+s.slice(6)}
-function money(n){return '$'+(+n||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money(n){n=+n||0;return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function nextId(){const n=S.drivers.length+1;return 'NB-'+String(n).padStart(4,'0')}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -2546,7 +2546,7 @@ function g2nRows(pays,run){const by={};pays.forEach(p=>{(by[p.driverId]=by[p.dri
     const det=L.map(p=>`<tr><td>${p.note?esc(p.note):'<span class="muted">—</span>'}${p.auto?'':' <span class="pill gray">手动</span>'}</td><td class="right" style="${p.amount<0?'color:var(--err)':''}">${money(p.amount)}</td><td class="right">${run.status==='draft'?`<button class="btn sm" onclick="event.stopPropagation();delPay('${p.id}')">删除</button>`:''}</td></tr>`).join('');
     return `<tr class="g2n-r" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden;this.classList.toggle('open')" style="cursor:pointer"><td class="mono">${id}</td><td>${esc(pName(d))}</td><td class="muted" style="font-size:13px">${esc(sum)}</td><td class="right">${money(gross)}</td><td class="right" style="${ded<0?'color:var(--err)':''}">${ded?money(ded):'—'}</td><td class="right muted">${tax?money(tax):'—'}</td><td class="right"><b>${money(net)}</b></td><td class="right"><span class="g2n-arr">▸</span></td></tr>
       <tr class="g2n-d" hidden><td></td><td colspan="7"><table class="g2n-in">${det}</table></td></tr>`}).join('');
-  return rows+`<tr class="g2n-t"><td colspan="3"><b>合计 · ${ids.length} 人</b></td><td class="right"><b>${money(T.g)}</b></td><td class="right" style="color:var(--err)"><b>${T.d?money(T.d):'—'}</b></td><td class="right"><b>${T.t?money(T.t):'—'}</b></td><td class="right"><b>${money(T.n)}</b></td><td></td></tr>`}
+  return rows+`<tr class="g2n-t"><td colspan="3"><b>合计 · ${ids.length} 人</b></td><td class="right"><b>${money(T.g)}</b></td><td class="right" style="${T.d?'color:var(--err)':''}"><b>${T.d?money(T.d):'—'}</b></td><td class="right"><b>${T.t?money(T.t):'—'}</b></td><td class="right"><b>${money(T.n)}</b></td><td></td></tr>`}
 (function(){const st=document.createElement('style');st.textContent='.g2n td{white-space:nowrap}.g2n td:nth-child(3){white-space:normal}.g2n-r:hover{background:var(--hover)}.g2n-r.open .g2n-arr{display:inline-block;transform:rotate(90deg)}.g2n-arr{color:var(--muted);transition:transform .15s}.g2n-d>td{padding-top:0!important;background:var(--hover)}.g2n-in{width:100%;margin:2px 0 6px}.g2n-in td{border:0!important;padding:6px 8px!important;font-size:13px}.g2n-t td{border-top:2px solid var(--line)}';document.head.appendChild(st)})();
 
 /* ===== 新建批次：选择服务期间，支持补发（错过的一期） ===== */
@@ -3669,13 +3669,13 @@ td.nb-r{font-variant-numeric:tabular-nums}
 <script>
 (function(){
   const onlyPill=td=>{const k=[...td.childNodes].filter(n=>!(n.nodeType===3&&!n.textContent.trim()));return k.length>0&&k.every(n=>n.nodeType===1&&n.classList&&(n.classList.contains('pill')||n.tagName==='BR'))&&k.filter(n=>n.classList&&n.classList.contains('pill')).length>=1};
-  const money=/^[-−]?\s*(CA)?\$\s?[\d,]+(\.\d+)?$|^[\d,]+\.\d{2}$/;
+  const money=/^[-−]?\s*(CA)?\$\s?[-−]?[\d,]+(\.\d+)?$|^[-−]?[\d,]+\.\d{2}$/;
   function fix(t){if(t.dataset.nbfix==='1'&&t.rows.length==t.dataset.nbn)return;t.dataset.nbfix='1';t.dataset.nbn=t.rows.length;
     const rows=[...t.rows];if(rows.length<2)return;const head=rows[0];const body=rows.slice(1).filter(r=>r.cells.length===head.cells.length);if(!body.length)return;
     const neu=c=>/^[—–\-✓✔✗×]$/.test(c.textContent.trim())&&!c.querySelector('button,input,select');
     for(let i=0;i<head.cells.length;i++){const all=body.map(r=>r.cells[i]).filter(c=>c&&c.textContent.trim());if(!all.length)continue;const cells=all.filter(c=>!neu(c));
       const add=k=>{head.cells[i].classList.add(k);body.forEach(r=>r.cells[i]&&r.cells[i].classList.add(k))};
-      if(head.cells[i].classList.contains('right'))continue;
+      if(head.cells[i].classList.contains('right')||head.cells[i].classList.contains('num')||all.some(c=>c.classList.contains('right')||c.classList.contains('num')||/right|end/.test(c.style.textAlign||''))){add('nb-r');continue}
       if(!cells.length||cells.every(onlyPill))add('nb-c');
       else if(cells.every(c=>money.test(c.textContent.trim())))add('nb-r');
       else if(cells.every(c=>c.textContent.trim().length<=3&&!c.querySelector('button,input,select,a'))&&all.length>1)add('nb-c')}}
