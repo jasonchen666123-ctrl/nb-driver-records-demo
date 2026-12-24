@@ -2800,8 +2800,8 @@ function renderPortal(){const u=S.session?drv(S.session):null;if(!u){renderAuth(
     <div class="field" data-k="pw"><label>输入登录密码确认</label><input id="bk_pw" type="password"><div class="msg"></div></div><button class="btn dark" id="bk_save" ${pending?'disabled':''}>${pending?'已有变更在审核中':'提交变更'}</button></div>`;
   if(pView==='contracts')body=portalContracts(u);
   if(pView==='security')body=`<div class="card"><h2>修改密码</h2><div class="field" data-k="o"><label>当前密码</label><input id="sc_o" type="password"><div class="msg"></div></div><div class="field" data-k="n"><label>新密码（至少 8 位，含数字）</label><input id="sc_n" type="password"><div class="msg"></div></div><button class="btn primary" id="sc_save">更新密码</button></div>`;
-  app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><div class="muted" style="font-size:12px">欢迎回来</div><h2 style="margin:0;font-size:20px">${esc(u.first)} ${esc(u.last)}</h2></div><button class="btn sm" onclick="S.session=null;save();pView='home';renderPortal()">退出登录</button></div>
-    <div class="grid split" style="grid-template-columns:${isT4?'1fr':'minmax(160px,200px) 1fr'};align-items:start"><div class="card pnav" style="padding:8px;${isT4?'display:none':''}">${items.map(([k,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${pView===k?'background:rgba(114,192,108,.12);color:var(--green)':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div><div>${body}</div></div>`;
+  app.innerHTML=`<div class="row ${isT4?'t4one':''}" style="justify-content:space-between;margin-bottom:14px"><div><div class="muted" style="font-size:12px">欢迎回来</div><h2 style="margin:0;font-size:20px">${esc(u.first)} ${esc(u.last)}</h2></div><button class="btn sm" onclick="S.session=null;save();pView='home';renderPortal()">退出登录</button></div>
+    <div class="grid split ${isT4?'t4one':''}" style="grid-template-columns:${isT4?'1fr':'minmax(160px,200px) 1fr'};align-items:start"><div class="card pnav" style="padding:8px;${isT4?'display:none':''}">${items.map(([k,l])=>`<button class="btn" style="width:100%;justify-content:flex-start;border:none;margin:2px 0;${pView===k?'background:rgba(114,192,108,.12);color:var(--green)':''}" onclick="pView='${k}';renderPortal()">${l}</button>`).join('')}</div><div>${body}</div></div>`;
   const g=id=>document.getElementById(id);
   app.querySelectorAll('.field input').forEach(i=>i.addEventListener('input',()=>{const fd=i.closest('.field');fd.classList.remove('err');fd.querySelector('.msg').textContent=''}));
   if(g('pf_save'))g('pf_save').onclick=()=>{const v={};['phone','email','addr','city','postal','prov'].forEach(k=>v[k]=g('pf_'+k).value.trim());
@@ -3897,6 +3897,11 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>
     if(c.docx&&/templates\/t4\//.test(c.docx))c.docx=c.docx.replace(/\?.*$/,'');
     if(c.status==='countersigned'){const sg=signerFor(drv(c.driverId));c.csName=sg.name;c.csTitle=sg.title;c.csImg=sg.sigImg||null;c.csHub=sg.hub}});
   S.tplMig15=true;save();if(n)console.log('V2026.15 migrated',n)}catch(e){console.warn(e)}})();
+
+(function(){const st=document.createElement('style');st.textContent='.t4one{max-width:880px;margin-left:auto!important;margin-right:auto!important;width:100%}.split.t4one{grid-template-columns:minmax(0,1fr)!important}.split.t4one>.pnav{display:none!important}';document.head.appendChild(st)})();
+
+(function(){const _st=selfTableHTML;selfTableHTML=function(){let h=_st.apply(this,arguments);return h.replace(/(<label class="tf-ck">[\s\S]*?<\/label>)(\s*[^<]*[^<\s])/g,'<span class="tf-opt">$1$2</span> ')};
+ const st=document.createElement('style');st.textContent='.tf-opt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:2px 14px 2px 0}';document.head.appendChild(st)})();
 
 const _rqNoRoster=renderQR;renderQR=function(){const r=_rqNoRoster.apply(this,arguments);const keep=document.querySelector('[data-grouped]');if(keep){const card=keep.closest('.card');[...app.children].forEach(ch=>{if(ch!==card&&!ch.contains(card))ch.remove()})}return r};
 render();
