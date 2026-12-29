@@ -3648,9 +3648,9 @@ const _rdT4=renderDetail;renderDetail=function(d){_rdT4(d);if(wtype(d)!=='T4')re
 const PAYTABS={paydash:'dash',payruns:'runs',payt4a:'t4a'};
 const PAY_V=Date.now().toString(36);
 function payFrame(src,minH){src+=(src.includes('?')?'&':'?')+'v='+PAY_V;return `<iframe class="payframe" src="${src}" style="width:100%;border:0;display:block;min-height:${minH||600}px;background:transparent" title="Payroll"></iframe>`}
-function renderPay(){const t=PAYTABS[S.tab]||'dash';app.innerHTML=payFrame(`payroll/?embed=1&tab=${t}&hub=${encodeURIComponent(S.hub||'all')}`,700)}
+function renderPay(){const t=PAYTABS[S.tab]||'dash';app.innerHTML=payFrame(`payroll/index.html?embed=1&tab=${t}&hub=${encodeURIComponent(S.hub||'all')}`,700)}
 addEventListener('message',e=>{if(e.data&&e.data.nbPayH){document.querySelectorAll('iframe.payframe').forEach(f=>{if(f.contentWindow===e.source)f.style.height=(e.data.nbPayH+8)+'px'})}});
-function payPortalFrame(u,pv){return payFrame(`payroll/?embed=1&tab=portal&as=${encodeURIComponent(u.id)}&pv=${pv}`,420)}
+function payPortalFrame(u,pv){return payFrame(`payroll/index.html?embed=1&tab=portal&as=${encodeURIComponent(u.id)}&pv=${pv}`,420)}
 function payData(){try{return JSON.parse(localStorage.getItem('nb_payroll_demo_v1'))}catch(e){return null}}
 function payHistoryCard(d){const P=payData();if(!P||!P.runs)return `<div class="card"><h2>结算记录</h2><p class="sub" style="margin:0">打开一次“结算批次”后，这里会显示这位承包人的付款记录。</p></div>`;
   const rows=P.runs.slice().sort((a,b)=>b.payDate.localeCompare(a.payDate)).map(r=>{const amt=(P.pays||[]).filter(p=>p.runId===r.id&&p.driverId===d.id).reduce((a,p)=>a+p.amount,0);return amt?[r,amt]:null}).filter(Boolean);
