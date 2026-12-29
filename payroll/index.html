@@ -2309,7 +2309,7 @@ var qrcode = function() {
 function eff(){return m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m}
 window.nbTheme={get:function(){return m},set:function(v){m=v;try{localStorage.setItem('nb_theme',v)}catch(e){}apply()}};
 function apply(){document.documentElement.setAttribute('data-theme',eff());document.querySelectorAll('.theme button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.th===m?'true':'false')})}
-window.nbTheme.apply=apply;apply();matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(m==='system')apply()});})();
+window.nbTheme.apply=apply;apply();window.addEventListener('storage',function(e){if(e.key==='nb_theme'){m=e.newValue||'system';apply()}});window.addEventListener('message',function(e){if(e.data&&e.data.nbTheme){m=e.data.nbTheme;apply()}});var _st=window.nbTheme.set;window.nbTheme.set=function(v){_st(v);try{document.querySelectorAll('iframe').forEach(function(f){f.contentWindow.postMessage({nbTheme:v},'*')});if(window.parent!==window)window.parent.postMessage({nbTheme:v},'*')}catch(e){}};matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(m==='system')apply()});})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
