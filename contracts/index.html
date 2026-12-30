@@ -576,8 +576,9 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const DB=!!(window.supabase&&window.supabase.createClient)&&!/[?&]demo\b/.test(location.search)&&!/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname);
 const DBX=(()=>{if(!DB)return {};
   // HR 和员工各用一个登录状态，互不覆盖
+  const AUTH_HASH=/type=(invite|recovery)/.test(location.hash)?location.hash.match(/type=(invite|recovery)/)[1]:null;
   const hr=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'nb-hr-auth',persistSession:true}});
-  const emp=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'nb-emp-auth',persistSession:true}});
+  const emp=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'nb-emp-auth',persistSession:true,detectSessionInUrl:false}});
   let ME=null;
   const ts=v=>{if(!v)return null;const d=new Date(v);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T',' ')};
   const phoneDb=p=>{let d=digits(p);if(d.length===10)d='1'+d;return d};
@@ -602,10 +603,20 @@ const DBX=(()=>{if(!DB)return {};
      <div class="field"><label>公司邮箱</label><input id="hl_e" type="email" autocomplete="username"></div>
      <div class="field"><label>密码</label><input id="hl_p" type="password" autocomplete="current-password"></div>
      <button class="btn primary" id="hl_go" style="width:100%;margin-top:6px">登录</button>
+     <p style="text-align:center;margin:10px 0 0"><a href="#" id="hl_fg" style="font-size:13px">忘记密码？</a></p>
      <p class="muted" style="font-size:12px;margin-top:14px">员工请用 HR 发给你的签署链接登录。 Employees: please use the signing link HR sent you.</p></div></div>`;
     const go1=async()=>{const b=document.getElementById('hl_go');b.disabled=true;const {error}=await hr.auth.signInWithPassword({email:document.getElementById('hl_e').value.trim(),password:document.getElementById('hl_p').value});b.disabled=false;if(error)return toast('邮箱或密码不正确');startHR()};
+    document.getElementById('hl_fg').onclick=async ev=>{ev.preventDefault();const em=document.getElementById('hl_e').value.trim();if(!/@/.test(em))return toast('先填公司邮箱');await hr.auth.resetPasswordForEmail(em,{redirectTo:location.href.split(/[?#]/)[0]});toast('如果这个邮箱有 HR 账号，重设密码的邮件已发出')};
     document.getElementById('hl_go').onclick=go1;document.getElementById('hl_p').onkeydown=ev=>{if(ev.key==='Enter')go1()}}
-  async function startHR(){const {data:{session}}=await hr.auth.getSession();if(!session)return loginScreen();
+  function pwScreen(kind){document.getElementById('nav').style.display='none';
+    app.innerHTML=`<div class="login"><div class="card"><h1>${kind==='invite'?'设置 HR 密码':'重设密码'}</h1><p class="sub">至少 12 位，建议用密码管理器生成</p>
+     <div class="field"><label>新密码</label><input id="pw1" type="password" autocomplete="new-password"></div>
+     <div class="field"><label>再输一次</label><input id="pw2" type="password" autocomplete="new-password"></div>
+     <button class="btn primary" id="pw_go" style="width:100%;margin-top:6px">保存密码</button></div></div>`;
+    document.getElementById('pw_go').onclick=async()=>{const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value;if(a.length<12)return toast('密码至少 12 位');if(a!==b)return toast('两次输入不一致');
+      const {error}=await hr.auth.updateUser({password:a});if(error)return toast('保存失败：'+error.message);history.replaceState(null,'',location.pathname);toast('密码已设置');startHR(true)}}
+  async function startHR(skipPw){const {data:{session}}=await hr.auth.getSession();if(!session)return loginScreen(AUTH_HASH?'链接已失效，请重新发送邀请或点「忘记密码」。':'');
+    if(AUTH_HASH&&!skipPw)return pwScreen(AUTH_HASH);
     const {data:me}=await hr.from('hr_users').select('name').eq('user_id',session.user.id).maybeSingle();
     if(!me){await hr.auth.signOut();return loginScreen('这个账号没有 HR 权限，请联系管理员。')}
     ME={id:session.user.id,name:me.name};document.getElementById('nav').style.display='';
