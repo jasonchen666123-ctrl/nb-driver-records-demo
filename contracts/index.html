@@ -300,11 +300,11 @@ function seed(){
     {first:'Daniel',last:'Okafor',phone:'(403) 555-0119',email:'daniel.okafor@example.com',hub:'YYC',role:'Back_Office_Hourly',jobTitle:'Dispatcher',startDate:'2027-01-06',empStatus:'pt',hourlyRate:'22.00',status:'draft'}
   ].map((x,i)=>({id:'EC-'+String(i+1).padStart(4,'0'),prov:HUB_PROV[x.hub],tplMode:'default',created:'2026-12-2'+(i+4)+' 09:30',log:[],...x}));
   E.forEach(e=>{log(e,'HR 建立员工合同信息');if(e.status==='sent')log(e,'已发送签署，员工可用法定姓名 + 手机验证码登录')});
-  return {emps:E,signers:defSigners(),defSigner:{name:'Jason Chen',title:'HR Manager',sig:null},tab:'list',view:null,f:'all',q:'',session:null};
+  return {emps:E,signers:defSigners(),defSigner:{name:'Bin Wang',title:'Financial Director',sig:null},tab:'list',view:null,f:'all',q:'',session:null};
 }
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.emps)S=seed();
-if(!S.signers)S.signers=defSigners();if(!S.defSigner)S.defSigner={name:'Jason Chen',title:'HR Manager',sig:null};
+if(!S.signers)S.signers=defSigners();if(!S.defSigner)S.defSigner={name:'Bin Wang',title:'Financial Director',sig:null};
 
 /* ======================= 模板 ======================= */
 let IDX=null;
