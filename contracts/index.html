@@ -456,7 +456,7 @@ function submit(src,send){readForm();const e=FORM;document.querySelectorAll('.fi
   const basic=miss.filter(m=>['法定姓名','手机号','工作站点'].includes(m));const chk=send||src&&src.status==='sent'?miss:basic;
   if(chk.length){chk.forEach(m=>(map[m]||[]).forEach(k=>{const el=document.querySelector(`.field[data-k=${k}]`);if(el){el.classList.add('err');el.querySelector('.msg').textContent='必填'}}));toast('请先填写：'+chk.join('、'));const f=document.querySelector('.field.err');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
   const dup=S.emps.find(x=>x.id!==(src&&src.id)&&x.status!=='void'&&digits(x.phone).slice(-10)===digits(e.phone).slice(-10)&&normName(fullName(x))===normName(fullName(e)));
-  if(dup)return toast('已有同名同手机的合同：'+dup.id);
+  if(dup)return toast('这位员工已有一份合同（'+(dup.code||dup.id)+' · '+ST[dup.status][1]+'），请先作废旧合同再新建');
   e.phone=fmtPhone(e.phone);e.first=e.first.replace(/\s+/g,' ');e.last=e.last.replace(/\s+/g,' ');
   let rec;if(src){rec=emp(src.id);const was=rec.status;Object.assign(rec,e);rec.status=was;log(rec,was==='sent'?'HR 修改了合同信息（员工将看到新版本）':'HR 修改了合同信息')}
   else{rec={...e,id:nextId(),created:nowStr(),log:[]};S.emps.unshift(rec);log(rec,'HR 建立员工合同信息'+(rec.tplMode==='custom'?'（定制合同：'+rec.custom.name+'）':''))}
