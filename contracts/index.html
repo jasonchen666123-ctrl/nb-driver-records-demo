@@ -373,7 +373,7 @@ function render(){const t=S.tab;document.querySelectorAll('#nav button[data-tab]
 function renderList(){const L=S.emps;const c=k=>L.filter(e=>e.status===k).length;
   const ks=[['all','全部',L.filter(e=>e.status!=='void').length,'var(--line)'],['draft','草稿',c('draft'),'#8b95a7'],['sent','待员工签署',c('sent'),'#e2ab4f'],['signed','待公司会签',c('signed'),'#6c8fd8'],['countersigned','已完成',c('countersigned'),'#72c06c']];
   const q=normName(S.q);const rows=L.filter(e=>(S.f==='all'?e.status!=='void':e.status===S.f)&&(!q||normName(fullName(e)+' '+e.id+' '+e.hub+' '+(e.jobTitle||'')).includes(q)||digits(e.phone).includes(digits(S.q)||'#')));
-  app.innerHTML=`<div class="cs-top"><div><h1>员工合同</h1><p>HR 在后台填写员工信息 → 发送签署 → 员工用法定姓名 + 手机验证码登录签名 → 公司会签</p></div><div class="row"><button class="btn" onclick="go('portal')">员工签署入口 ↗</button><button class="btn primary" onclick="go('new')">＋ 新建员工合同</button></div></div>
+  app.innerHTML=`<div class="cs-top"><div><h1>员工合同</h1><p>HR 在后台填写员工信息 → 发送签署 → 员工用法定姓名 + 手机验证码登录签名 → 公司会签</p></div><div class="row"><button class="btn hr-only-demo" onclick="go('portal')">员工签署入口 ↗</button><button class="btn primary" onclick="go('new')">＋ 新建员工合同</button></div></div>
   <div class="cs-kpis">${ks.map(([k,l,n,col])=>`<div class="cs-k ${S.f===k?'on':''}" style="border-left-color:${col}" onclick="S.f='${k}';save();render()"><div class="l">${l}</div><div class="n">${n}</div></div>`).join('')}</div>
   <div class="card"><div class="cs-tools"><input id="q" placeholder="搜索姓名 / 手机 / 编号 / 口岸" value="${esc(S.q)}"><span class="muted" style="font-size:13px">${rows.length} 条</span></div>
   <div class="tbl-wrap"><table class="cs-t"><tr><th>编号</th><th>员工</th><th>口岸</th><th>岗位</th><th>合同</th><th>状态</th><th style="text-align:right">操作</th></tr>
@@ -472,7 +472,7 @@ function loginInfo(id,fresh){const e=emp(id);const msg=`Hi ${e.first}, your Neig
   const o=modal(`<h2>${fresh?'✓ 已发送签署':'员工登录方式'}</h2><p class="sub">员工打开签署入口，输入<b>法定姓名 ${esc(fullName(e))}</b> + <b>手机号 ${esc(fmtPhone(e.phone))}</b>，收到短信验证码后登录签名。</p>
    <label>发给员工的短信 / 邮件内容</label><textarea id="li_t" rows="7" style="width:100%;font-size:13px">${esc(msg)}</textarea>
    <p class="demo" style="margin-top:10px">演示版不会真的发短信。正式版接短信服务后，点「发送」即发到员工手机。</p>
-   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="li_c">复制内容</button><button class="btn" id="li_o">打开员工入口试一下</button><button class="btn primary" id="li_x">完成</button></div>`);
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="li_c">复制内容</button><button class="btn hr-only-demo" id="li_o">打开员工入口试一下</button><button class="btn primary" id="li_x">完成</button></div>`);
   o.querySelector('#li_c').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>toast('已复制'),()=>toast('请手动复制'))};
   o.querySelector('#li_o').onclick=()=>{o.remove();S.session=null;go('portal')};o.querySelector('#li_x').onclick=()=>o.remove()}
 async function csFlow(id){const e=emp(id);const sg=signerFor(e);
@@ -631,7 +631,7 @@ const DBX=(()=>{if(!DB)return {};
       let ui={};try{ui=JSON.parse(localStorage.getItem(KEY+'_ui'))||{}}catch(e){}
       S={emps:[],signers:{},defSigner:{name:'',title:'',sig:null},tab:ui.tab&&ui.tab!=='portal'?ui.tab:'list',view:ui.view||null,f:ui.f||'all',q:ui.q||'',session:null};
       // HR 后台点「员工签署入口」→ 新窗口打开员工页面
-      document.querySelectorAll('#nav button[data-tab=portal]').forEach(b=>{b.removeAttribute('data-tab');b.onclick=()=>window.open(location.href.split(/[?#]/)[0]+'?sign','_blank')});
+      document.querySelectorAll('#nav button[data-tab=portal]').forEach(b=>b.remove());document.head.insertAdjacentHTML('beforeend','<style>.hr-only-demo{display:none!important}</style>');
       const _go=go;go=function(t,v){if(t==='portal'&&!SIGN_ONLY){window.open(location.href.split(/[?#]/)[0]+'?sign','_blank');return}_go(t,v)};
       if(SIGN_ONLY)startEmp();else startHR()},
     async download(path){const {data,error}=await (SIGN_ONLY?emp:hr).storage.from('contract-files').download(path);if(error)throw error;return data.arrayBuffer()},
