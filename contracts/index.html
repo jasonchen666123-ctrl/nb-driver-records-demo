@@ -500,7 +500,7 @@ function myEmp(){return S.session?emp(S.session):null}
 function renderPortal(){const e=myEmp();if(e&&['sent','signed','countersigned'].includes(e.status))return renderSign(e);S.session=null;
   const demo=S.emps.filter(x=>x.status==='sent').slice(0,2);
   app.innerHTML=`<div class="login"><div class="card"><h1>Sign your agreement</h1><p class="sub">签署雇佣合同 · Neighbour Express</p>
-   <div id="lg1"><div class="field" data-k="ln"><label>Legal full name 法定全名</label><input id="lg_n" autocomplete="name" placeholder="First Last"><div class="msg"></div></div>
+   <div id="lg1"><div class="field" data-k="ln"><div class="row" style="gap:10px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><label>Legal first name 名</label><input id="lg_f" autocomplete="given-name"></div><div style="flex:1;min-width:0"><label>Legal last name 姓</label><input id="lg_l" autocomplete="family-name"></div></div><div class="msg"></div></div>
    <div class="field" data-k="lp"><label>Mobile phone 手机号</label><input id="lg_p" type="tel" autocomplete="tel" placeholder="(416) 555-0123"><div class="msg"></div></div>
    <button class="btn primary" id="lg_send" style="width:100%;margin-top:6px">Send code 发送验证码</button></div>
    <div id="lg2" class="hidden"><p style="margin:4px 0 10px">We texted a 6-digit code to <b id="lg_to"></b>. 验证码已发到您的手机。</p>
@@ -510,9 +510,9 @@ function renderPortal(){const e=myEmp();if(e&&['sent','signed','countersigned'].
    <p class="muted" style="font-size:12px;margin-top:14px">Use the name and phone number HR has on file. If they don't work, contact HR. 姓名和手机号须与 HR 登记的一致。</p></div>
    ${!SIGN_ONLY?`<p style="text-align:center"><button class="btn sm" onclick="go('list')">← 返回 HR 后台（演示）</button></p>`:''}${demo.length&&!SIGN_ONLY?`<div class="demo">演示账号：${demo.map(d=>`<a href="#" data-n="${esc(fullName(d))}" data-p="${esc(d.phone)}">${esc(fullName(d))} · ${esc(d.phone)}</a>`).join('　')}</div>`:''}</div>`;
   const $=i=>document.getElementById(i);
-  document.querySelectorAll('.demo a[data-n]').forEach(a=>a.onclick=ev=>{ev.preventDefault();$('lg_n').value=a.dataset.n;$('lg_p').value=a.dataset.p});
-  const send=async()=>{const n=$('lg_n').value,p=$('lg_p').value;document.querySelectorAll('.field.err').forEach(x=>x.classList.remove('err'));
-    if(normName(n).split(' ').length<2){const f=document.querySelector('[data-k=ln]');f.classList.add('err');f.querySelector('.msg').textContent='Enter first and last name 请输入姓和名';return}
+  document.querySelectorAll('.demo a[data-n]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const pp=a.dataset.n.split(' ');$('lg_f').value=pp[0];$('lg_l').value=pp.slice(1).join(' ');$('lg_p').value=a.dataset.p});
+  const send=async()=>{const n=($('lg_f').value.trim()+' '+$('lg_l').value.trim()).trim(),p=$('lg_p').value;document.querySelectorAll('.field.err').forEach(x=>x.classList.remove('err'));
+    if(normName(n).split(' ').length<2){const f=document.querySelector('[data-k=ln]');f.classList.add('err');f.querySelector('.msg').textContent='Enter both first and last name 请填写名和姓';return}
     if(digits(p).replace(/^1(?=\d{10}$)/,'').length!==10){const f=document.querySelector('[data-k=lp]');f.classList.add('err');f.querySelector('.msg').textContent='Enter a 10-digit phone 请输入 10 位手机号';return}
     if(DB){$('lg_send').disabled=true;const r=await DBX.requestCode(n,p);$('lg_send').disabled=false;if(r.error){const f=document.querySelector('[data-k=lp]');f.classList.add('err');f.querySelector('.msg').textContent=r.error==='rate_limited'?'Too many requests, try again in a minute 请求太频繁，请稍后再试':'Text messages are not available yet, contact HR 短信暂不可用，请联系 HR';return}
       OTP={db:true,phone:p,exp:Date.now()+5*60e3};TRIES=0;$('lg1').classList.add('hidden');$('lg2').classList.remove('hidden');$('lg_to').textContent=fmtPhone(p);$('lg_demo').innerHTML='';$('lg_c').focus();return}
