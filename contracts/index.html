@@ -314,7 +314,7 @@ function needFields(e){const m=[];if(!e.first||!e.last)m.push('法定姓名');if
   if(e.tplMode==='custom'){if(!e.custom)m.push('定制合同文件');return m}
   const t=tplOf(e);if(!t){m.push('岗位模板');return m}const f=t.fields;
   if(!e.jobTitle)m.push('职位名称');if(!e.startDate)m.push('入职日期');
-  if(f.includes('chk_ft')&&!e.empStatus)m.push('全职/兼职');
+  if(f.includes('chk_ft')&&!e.empStatus)m.push('全职/兼职');if(e.priorSvc==='yes'&&!e.priorService)m.push('工龄起算日');
   if(f.includes('hourly_rate')&&!(+e.hourlyRate>0))m.push('时薪');if(f.includes('annual_salary')&&!(+e.annualSalary>0))m.push('年薪');
   if(f.includes('chk_pos_van')&&!e.drvPos)m.push('司机岗位');if(f.includes('chk_veh_company')&&!e.vehicle)m.push('车辆');return m}
 function vals(e){return {legal_name:fullName(e),job_title:e.jobTitle||'',start_date:e.startDate||'',prior_service_date:e.priorService||'N/A',hourly_rate:e.hourlyRate?money(e.hourlyRate):'',annual_salary:e.annualSalary?money(e.annualSalary):'',address_full:e.address||'',employee_phone:fmtPhone(e.phone),employee_email:e.email||'',work_site:e.hub?HUBS[e.hub]+' ('+e.hub+')':'',today:TODAY}}
@@ -350,12 +350,23 @@ async function buildDocx(e){await needZip();await loadIdx();
       let mid;if(rid[k]&&name==='word/document.xml'){did++;mid=`<w:r>${drawing(rid[k][0],did,rid[k][1],rid[k][2])}</w:r>`}
       else if(k==='emp_sig'&&sigs.emp_sig)mid=t('/s/ '+xesc(e.signName));else if(k==='cs_sig'&&cs)mid=t('/s/ '+xesc(e.csName));else mid=t('______________________________');return t(a)+mid+t(b)});
     x=x.replace(/\{\{chk_(\w+)\}\}/g,(m,k)=>{let on=false;if(k==='pos_van')on=e.drvPos==='van';else if(k==='pos_truck')on=e.drvPos==='truck';else if(k==='ft')on=e.empStatus==='ft';else if(k==='pt')on=e.empStatus==='pt';else if(k==='veh_company')on=e.vehicle==='company';else if(k==='veh_personal')on=e.vehicle==='personal';else if(k.startsWith('site_'))on=e.hub===k.slice(5);return on?B:O});
+    if(e.priorWorks&&['signed','countersigned'].includes(e.status)){const pw=e.priorWorks;
+      if(pw.none)x=x.replace(/☐(\s*(?:<[^>]+>)*\s*(?:None|Aucun))/g,'☒$1');
+      else{const fill=(lab,val)=>{const i=x.indexOf(lab);if(i<0||!val)return;const j=x.indexOf('________________________________________',i);if(j<0||j-i>6000)return;x=x.slice(0,j)+xesc(val)+x.slice(j+40)};fill('Title or description',pw.title);fill('Date created',pw.date);fill('Number or reference',pw.ref)}}
     const R={...V,sign_date:sigs.emp_sig&&e.signedAt?e.signedAt.slice(0,10):'',signer_name:cs?e.csName:sg.name,signer_title:cs?e.csTitle:sg.title,cs_date:cs?e.csAt.slice(0,10):''};
     x=x.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?xesc(R[k]):m);z.file(name,x)}
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 async function renderDoc(e,el){el.innerHTML='<p class="muted" style="padding:30px;text-align:center">合同加载中… Loading contract…</p>';
   try{await needPreview();const blob=await buildDocx(e);el.innerHTML='';await docx.renderAsync(blob,el,null,{className:'docx',inWrapper:true,breakPages:true,renderHeaders:true,renderFooters:true,useBase64URL:true});fitDoc(el);if(!el._ro&&window.ResizeObserver){el._ro=new ResizeObserver(()=>fitDoc(el));el._ro.observe(el)}return true}
   catch(err){console.error(err);el.innerHTML='<p class="muted" style="padding:30px;text-align:center">合同无法显示，请通过网页链接打开系统（不要直接打开本地文件）。</p>';return false}}
+function loadJs(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function downloadPdf(e,btn){const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='生成中… Preparing…'}
+  try{await needPreview();const blob=await buildDocx(e);const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+    const d=f.contentDocument;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc((e.first+'_'+e.last+'_Employment_Agreement').replace(/\s+/g,'_'))+'</title><style>@page{size:letter;margin:0.7in 0.75in}html,body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.docx-wrapper header{position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.docx-wrapper{background:#fff!important;padding:0!important;display:block!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}.docx-wrapper>section.docx+section.docx{break-before:page}table,tr,img{break-inside:avoid}h1,h2,h3,p{orphans:3;widows:3}</style></head><body><div id="r"></div></body></html>');d.close();
+    await docx.renderAsync(blob,d.getElementById('r'),d.head,{className:'docx',inWrapper:true,breakPages:true,renderHeaders:true,renderFooters:false,useBase64URL:true});
+    await new Promise(r=>setTimeout(r,500));toast('在打印窗口选「另存为 PDF / Save as PDF」');f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)}
+  catch(err){console.error(err);toast('PDF 生成失败')}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
+function hasPrior(e){return e.tplMode!=='custom'&&e.role!=='Business_Development'}
 function fitDoc(el){const w=el.querySelector('.docx-wrapper'),sec=el.querySelector('section.docx');if(!w||!sec)return;w.style.zoom=1;const need=sec.offsetWidth+4,have=el.clientWidth-24;w.style.zoom=have<need?(have/need).toFixed(3):1}
 async function downloadDocx(e){try{const b=await buildDocx(e);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(e.tplMode==='custom'?'Custom':e.prov+'_'+e.role)+'_'+e.first+'_'+e.last+(e.status==='countersigned'?'_signed':'')+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(err){console.error(err);toast('下载失败')}}
 function pvHTML(id){return `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn sm" type="button" onclick="document.getElementById('${id}').classList.add('full')">⤢ 全屏 Full screen</button></div><div class="cs-pv" id="${id}"></div><button class="btn cs-fsx" type="button" onclick="document.getElementById('${id}').classList.remove('full')">✕ 退出全屏 Exit</button>`}
@@ -386,7 +397,7 @@ function actBtns(e){const b=[];
   if(e.status==='draft')b.push(`<button class="btn sm" onclick="go('edit','${e.id}')">编辑</button>`,`<button class="btn sm primary" onclick="sendFlow('${e.id}')">发送签署</button>`);
   if(e.status==='sent')b.push(`<button class="btn sm" onclick="loginInfo('${e.id}')">登录方式</button>`,`<button class="btn sm" onclick="go('edit','${e.id}')">修改</button>`);
   if(e.status==='signed')b.push(`<button class="btn sm primary" onclick="csFlow('${e.id}')">核对并会签</button>`);
-  if(e.status==='countersigned')b.push(`<button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`);
+  if(e.status==='countersigned')b.push(`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button>`,`<button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`);
   return b.join('')}
 
 /* ======================= HR：新建 / 编辑 ======================= */
@@ -395,7 +406,7 @@ function hubOptions(v){return Object.entries(PROVN).map(([p,n])=>`<optgroup labe
 async function renderForm(id){const src=id?emp(id):null;if(id&&!src)return go('list');
   if(src&&['signed','countersigned'].includes(src.status)){toast('员工已签署，不能修改。如需更改请作废后重新发起');return go('detail',id)}
   FORM=src?JSON.parse(JSON.stringify(src)):{first:'',last:'',phone:'',email:'',hub:'',role:'Back_Office_Hourly',jobTitle:'',startDate:'',priorService:'',empStatus:'ft',hourlyRate:'',annualSalary:'',drvPos:'',vehicle:'',tplMode:'default',custom:null,status:'draft'};
-  await loadIdx();drawForm(src)}
+  FORM.priorSvc=FORM.priorService?'yes':'no';await loadIdx();drawForm(src)}
 function F(k,label,type,req,extra){const v=FORM[k]??'';return `<div class="field" data-k="${k}"><label class="${req?'req':''}">${label}</label><input id="f_${k}" type="${type||'text'}" value="${esc(v)}" ${extra||''}><div class="msg"></div></div>`}
 function radios(k,label,opts,req){return `<div class="field" data-k="${k}"><label class="${req?'req':''}">${label}</label><div class="opts">${opts.map(([v,l])=>`<label class="opt"><input type="radio" name="f_${k}" value="${v}" ${FORM[k]===v?'checked':''}>${l}</label>`).join('')}</div><div class="msg"></div></div>`}
 function drawForm(src){const e=FORM;e.prov=HUB_PROV[e.hub]||'';const t=tplOf(e);const f=t?t.fields:[];const cust=e.tplMode==='custom';
@@ -410,7 +421,7 @@ function drawForm(src){const e=FORM;e.prov=HUB_PROV[e.hub]||'';const t=tplOf(e);
    <div class="tplc ${cust?'on':''}" data-m="custom"><h3>○ 导入定制合同</h3><p>为这位员工上传单独的 Word 合同（.docx）</p></div></div>
    ${cust?customBox():''}</div>
   <div class="card"><h2>3 · 合同条款</h2><p class="sub">${cust?'定制合同里如有 {{job_title}}、{{start_date}} 等标记会自动填入；没有的可不填':'会填入合同首页表格'}</p>
-   <div class="cs-form">${show('job_title')?F('jobTitle','职位名称 Job title','text',!cust):''}${show('start_date')?F('startDate','入职日期','date',!cust):''}${show('prior_service_date')?F('priorService','既往工龄起算日（选填）','date'):''}
+   <div class="cs-form">${show('job_title')?F('jobTitle','职位名称 Job title','text',!cust):''}${show('start_date')?F('startDate','入职日期','date',!cust):''}${show('prior_service_date')?`<div class="field" data-k="psv"><label>既往工龄（承认以前的工龄）</label><div class="opts"><label class="opt"><input type="radio" name="f_psv" value="no" ${!e.priorSvc||e.priorSvc==='no'?'checked':''}>没有</label><label class="opt"><input type="radio" name="f_psv" value="yes" ${e.priorSvc==='yes'?'checked':''}>有</label></div><div class="msg"></div></div>${e.priorSvc==='yes'?F('priorService','工龄起算日','date',1):''}`:''}
    ${show('hourly_rate')?F('hourlyRate','时薪 CAD','number',!cust,'step="0.01" min="0"'):''}${show('annual_salary')?F('annualSalary','年薪 CAD','number',!cust,'step="1" min="0"'):''}
    ${show('chk_ft')?`<div class="full">${radios('empStatus','全职 / 兼职',[['ft','全职 Full-time'],['pt','兼职 Part-time']],!cust)}</div>`:''}
    ${show('chk_pos_van')&&(!cust||e.role==='Driver_Hourly')?`<div class="full">${radios('drvPos','司机岗位',[['van','取派司机 Cargo van'],['truck','卡车司机 Truck']],!cust)}</div>`:''}
@@ -419,7 +430,7 @@ function drawForm(src){const e=FORM;e.prov=HUB_PROV[e.hub]||'';const t=tplOf(e);
   const rd=()=>{readForm();drawForm(src)};
   ['first','last','phone','email','jobTitle','startDate','priorService','hourlyRate','annualSalary'].forEach(k=>{const i=document.getElementById('f_'+k);if(i)i.oninput=()=>{FORM[k]=i.value;i.closest('.field').classList.remove('err')}});
   document.getElementById('f_hub').onchange=rd;document.getElementById('f_role').onchange=rd;
-  document.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>readForm());
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{readForm();if(r.name==='f_psv')drawForm(src)});
   document.querySelectorAll('.tplc').forEach(c=>c.onclick=()=>{readForm();FORM.tplMode=c.dataset.m;drawForm(src)});
   bindCustom(src);
   document.getElementById('f_pv').onclick=async()=>{readForm();const m=needFields(FORM).filter(x=>!['手机号'].includes(x));if(FORM.tplMode==='custom'&&!FORM.custom)return toast('请先导入定制合同');if(!tplOf(FORM)&&FORM.tplMode!=='custom')return toast('请先选择工作站点和岗位');
@@ -438,9 +449,10 @@ function bindCustom(src){const fi=document.getElementById('cu_f');if(!fi)return;
     catch(err){console.error(err);toast('无法读取这个文件，请确认是 Word .docx')}}}
 function readForm(){['first','last','phone','email','jobTitle','startDate','priorService','hourlyRate','annualSalary'].forEach(k=>{const i=document.getElementById('f_'+k);if(i)FORM[k]=i.value.trim()});
   const h=document.getElementById('f_hub');if(h){FORM.hub=h.value;FORM.prov=HUB_PROV[h.value]||''}const r=document.getElementById('f_role');if(r)FORM.role=r.value;
-  ['empStatus','drvPos','vehicle'].forEach(k=>{const c=document.querySelector(`input[name=f_${k}]:checked`);if(c)FORM[k]=c.value})}
+  ['empStatus','drvPos','vehicle'].forEach(k=>{const c=document.querySelector(`input[name=f_${k}]:checked`);if(c)FORM[k]=c.value});
+  const ps=document.querySelector('input[name=f_psv]:checked');if(ps){FORM.priorSvc=ps.value;if(ps.value==='no')FORM.priorService=''}}
 function submit(src,send){readForm();const e=FORM;document.querySelectorAll('.field.err').forEach(x=>x.classList.remove('err'));
-  const miss=needFields(e);const map={'法定姓名':['first','last'],'手机号':['phone'],'工作站点':['hub'],'职位名称':['jobTitle'],'入职日期':['startDate'],'全职/兼职':['empStatus'],'时薪':['hourlyRate'],'年薪':['annualSalary'],'司机岗位':['drvPos'],'车辆':['vehicle']};
+  const miss=needFields(e);const map={'法定姓名':['first','last'],'手机号':['phone'],'工作站点':['hub'],'职位名称':['jobTitle'],'入职日期':['startDate'],'全职/兼职':['empStatus'],'时薪':['hourlyRate'],'年薪':['annualSalary'],'司机岗位':['drvPos'],'车辆':['vehicle'],'工龄起算日':['priorService']};
   const basic=miss.filter(m=>['法定姓名','手机号','工作站点'].includes(m));const chk=send||src&&src.status==='sent'?miss:basic;
   if(chk.length){chk.forEach(m=>(map[m]||[]).forEach(k=>{const el=document.querySelector(`.field[data-k=${k}]`);if(el){el.classList.add('err');el.querySelector('.msg').textContent='必填'}}));toast('请先填写：'+chk.join('、'));const f=document.querySelector('.field.err');if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return}
   const dup=S.emps.find(x=>x.id!==(src&&src.id)&&x.status!=='void'&&digits(x.phone).slice(-10)===digits(e.phone).slice(-10)&&normName(fullName(x))===normName(fullName(e)));
@@ -455,7 +467,7 @@ async function renderDetail(id){const e=emp(id);if(!e)return go('list');await lo
   const rows=[['法定姓名',fullName(e)],['手机号',fmtPhone(e.phone)],['邮箱',e.email||'—'],['工作站点',e.hub+' · '+HUBS[e.hub]],['岗位',ROLES[e.role]],['职位名称',e.jobTitle||'—'],['入职日期',e.startDate||'—'],['全职/兼职',e.empStatus==='ft'?'全职':e.empStatus==='pt'?'兼职':'—'],[e.role==='Back_Office_Salaried'?'年薪':'时薪',e.role==='Back_Office_Salaried'?(e.annualSalary?'$'+money(e.annualSalary):'—'):(e.hourlyRate?'$'+money(e.hourlyRate)+'/h':'—')],['合同',e.tplMode==='custom'?'定制：'+(e.custom?e.custom.name:'—'):(t?t.title+' · V'+TPL_V:'—')],['公司签署人',sg.name+' · '+sg.title]];
   if(e.role==='Driver_Hourly')rows.splice(8,0,['司机岗位',e.drvPos==='van'?'取派司机':e.drvPos==='truck'?'卡车司机':'—'],['车辆',e.vehicle==='company'?'公司车辆':e.vehicle==='personal'?'个人车辆':'—']);
   app.innerHTML=`<div class="cs-top"><div><button class="btn sm" onclick="go('list')">← 员工合同</button><h1 style="margin-top:10px">${esc(fullName(e))} <span class="mono muted" style="font-size:15px">${e.code||e.id}</span></h1><p>${pill(e)} ${e.tplMode==='custom'?'<span class="pill warn">定制合同</span>':'<span class="pill gray">默认模板</span>'}</p></div>
-   <div class="row">${actBtns(e)}${e.status!=='countersigned'?`<button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`:''}${e.status!=='void'&&e.status!=='countersigned'?`<button class="btn sm" onclick="voidFlow('${e.id}')">作废</button>`:''}${e.status==='void'?`<button class="btn sm primary" onclick="reissue('${e.id}')">复制重新发起</button>`:''}</div></div>
+   <div class="row">${actBtns(e)}${e.status!=='countersigned'?`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button><button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`:''}${e.status!=='void'&&e.status!=='countersigned'?`<button class="btn sm" onclick="voidFlow('${e.id}')">作废</button>`:''}${e.status==='void'?`<button class="btn sm primary" onclick="reissue('${e.id}')">复制重新发起</button>`:''}</div></div>
   <div class="split" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px" id="dsplit">
    <div class="card"><h2>合同预览</h2>${pvHTML('d_pv')}</div>
    <div><div class="card"><h2>员工信息</h2><div class="kvs">${rows.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
@@ -541,7 +553,7 @@ function trim(cv){const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.h
   if(x1<=x0)return null;const p=8,o=document.createElement('canvas');o.width=x1-x0+2*p;o.height=y1-y0+2*p;o.getContext('2d').drawImage(cv,x0-p,y0-p,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/png')}
 function renderSign(e){const done=e.status!=='sent';const t=tplOf(e)||{};
   app.innerHTML=`<div class="cs-top"><div><h1>${esc(fullName(e))}</h1><p>${done?`<span class="pill ${ST[e.status][0]}">${ST[e.status][2]}</span>`:'Please review and sign your employment agreement. 请阅读并签署您的雇佣合同。'}</p></div><div class="row">${!SIGN_ONLY?`<button class="btn sm" onclick="S.session=null;go('list')">← HR 后台</button>`:''}<button class="btn sm" id="so">Log out 退出</button></div></div>
-  ${done?`<div class="card donebox"><div class="ck">✓</div><h2>${e.status==='countersigned'?'Your agreement is complete 合同已完成':'Thank you — you signed on '+esc(e.signedAt)}</h2><p class="muted">${e.status==='countersigned'?'Signed by both parties. 双方均已签署。':'Neighbour Express will countersign and you can download the final copy here. 公司会签后可在此下载最终版本。'}</p><button class="btn primary" id="dl">Download Word 下载合同</button></div>`:''}
+  ${done?`<div class="card donebox"><div class="ck">✓</div><h2>${e.status==='countersigned'?'Your agreement is complete 合同已完成':'Thank you — you signed on '+esc(e.signedAt)}</h2><p class="muted">${e.status==='countersigned'?'Signed by both parties. 双方均已签署。':'Neighbour Express will countersign and you can download the final copy here. 公司会签后可在此下载最终版本。'}</p><div class="row" style="justify-content:center"><button class="btn primary" id="dlp">Download PDF 下载 PDF</button><button class="btn" id="dl">Download Word 下载 Word</button></div></div>`:''}
   <div class="card"><h2>Your details 您的信息</h2><div class="kvs">${[['Legal name 姓名',fullName(e)],['Work site 工作站点',HUBS[e.hub]+' ('+e.hub+')'],['Job title 职位',e.jobTitle||'—'],['Start date 入职日期',e.startDate||'—'],['Status',e.empStatus==='ft'?'Full-time 全职':e.empStatus==='pt'?'Part-time 兼职':'—'],[e.role==='Back_Office_Salaried'?'Annual salary 年薪':'Hourly rate 时薪',e.role==='Back_Office_Salaried'?(e.annualSalary?'CAD $'+money(e.annualSalary):'—'):(e.hourlyRate?'CAD $'+money(e.hourlyRate)+' / h':'—')]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
    <p class="muted" style="font-size:13px;margin:12px 0 0">Something wrong? Don't sign — contact HR to correct it. 信息有误请不要签署，联系 HR 修改。</p></div>
   <div class="card"><h2>Agreement 合同</h2>${pvHTML('s_pv')}</div>
@@ -550,10 +562,13 @@ function renderSign(e){const done=e.status!=='sent';const t=tplOf(e)||{};
    <div class="sigtabs"><button class="btn sm on" type="button" data-m="type">Typed 键入签名</button><button class="btn sm" type="button" data-m="draw">Draw 手写签名</button></div>
    <div id="sg_type"><div class="fontpick">${SFONTS.map(([f],i)=>`<label><input type="radio" name="sf" value="${f}" ${i?'':'checked'}><canvas width="360" height="90" data-f="${f}"></canvas></label>`).join('')}</div></div>
    <div id="sg_draw" class="hidden"><canvas id="s_pad" width="600" height="170" style="width:100%;height:140px;background:#fff;border:1.5px dashed var(--line);border-radius:10px;touch-action:none;display:block"></canvas><div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted" style="font-size:12px">Sign with your finger or mouse 用手指或鼠标签名</span><button class="btn sm" type="button" id="s_clr">Clear 清除</button></div></div>
+   ${hasPrior(e)?`<div class="field" data-k="pw" style="margin-top:14px"><label>Prior works and inventions 既有作品和发明（附件 B）</label><p class="muted" style="font-size:13px;margin:0 0 8px">Anything you created before joining that you want to keep as your own. Most people choose None. 入职前自己做的、想保留归自己的东西，大多数人选「没有」。</p>
+    <div class="opts"><label class="opt"><input type="radio" name="pw" value="none" checked> None 没有</label><label class="opt"><input type="radio" name="pw" value="list"> I have something to list 我有要列出的</label></div>
+    <div id="pw_box" class="hidden" style="margin-top:10px"><div class="cs-form"><div><label>Title or description 名称/描述</label><input id="pw_t" maxlength="300"></div><div><label>Date created 创作日期</label><input id="pw_d" maxlength="40"></div><div><label>Number or reference 编号</label><input id="pw_n" maxlength="100"></div></div></div><div class="msg"></div></div>`:''}
    <div class="field" data-k="sa" style="margin-top:12px"><label class="check" style="font-weight:500"><input type="checkbox" id="s_ag"> I have read the agreement and agree to sign it electronically. My electronic signature has the same effect as a handwritten one. 我已阅读合同并同意以电子方式签署，电子签名与手写签名效力相同。</label><div class="msg"></div></div>
    <button class="btn primary" id="s_go" style="width:100%;margin-top:6px">Sign agreement 签署合同</button></div>`}`;
   document.getElementById('so').onclick=async()=>{if(DB)await DBX.empLogout();S.session=null;save();render()};
-  const dl=document.getElementById('dl');if(dl)dl.onclick=()=>downloadDocx(e);
+  const dl=document.getElementById('dl');if(dl)dl.onclick=()=>downloadDocx(e);const dlp=document.getElementById('dlp');if(dlp)dlp.onclick=()=>downloadPdf(e,dlp);
   renderDoc(e,document.getElementById('s_pv'));if(done)return;
   let mode='type';const nm=document.getElementById('s_n');
   const paint=()=>document.querySelectorAll('.fontpick canvas').forEach(c=>drawTyped(c,nm.value.trim()||fullName(e),c.dataset.f));
@@ -562,12 +577,14 @@ function renderSign(e){const done=e.status!=='sent';const t=tplOf(e)||{};
   const c=document.getElementById('s_pad'),x=c.getContext('2d');x.lineWidth=3;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0f1a33';let on=false,drawn=false;
   const pos=ev=>{const r=c.getBoundingClientRect();return [(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height]};
   c.onpointerdown=ev=>{on=true;c.setPointerCapture(ev.pointerId);const [a,b]=pos(ev);x.beginPath();x.moveTo(a,b)};c.onpointermove=ev=>{if(!on)return;const [a,b]=pos(ev);x.lineTo(a,b);x.stroke();drawn=true};c.onpointerup=c.onpointercancel=()=>{on=false};
+  document.querySelectorAll('input[name=pw]').forEach(r=>r.onchange=()=>document.getElementById('pw_box').classList.toggle('hidden',r.value!=='list'||!r.checked));
   document.getElementById('s_clr').onclick=()=>{x.clearRect(0,0,c.width,c.height);drawn=false};
   document.getElementById('s_go').onclick=()=>{document.querySelectorAll('.field.err').forEach(f=>f.classList.remove('err'));const bad=(k,t)=>{const f=document.querySelector(`[data-k=${k}]`);f.classList.add('err');f.querySelector('.msg').textContent=t;f.scrollIntoView({behavior:'smooth',block:'center'})};
     if(normName(nm.value)!==normName(fullName(e)))return bad('sn','Name must match '+fullName(e)+' 须与法定姓名一致');
     let img;if(mode==='type'){const f=document.querySelector('input[name=sf]:checked').value;const cv=document.createElement('canvas');cv.width=720;cv.height=200;drawTyped(cv,nm.value.trim(),f);img=trim(cv)}else{if(!drawn)return bad('sa','Please draw your signature 请先手写签名');img=trim(c)}
     if(!img)return bad('sa','Signature is empty 签名为空');if(!document.getElementById('s_ag').checked)return bad('sa','Please tick to agree 请勾选同意');
-    if(DB)return DBX.sign(e,nm.value.trim(),img,mode);
+    let prior=null;if(hasPrior(e)){const v=document.querySelector('input[name=pw]:checked').value;if(v==='none')prior={none:true};else{prior={none:false,title:document.getElementById('pw_t').value.trim(),date:document.getElementById('pw_d').value.trim(),ref:document.getElementById('pw_n').value.trim()};if(!prior.title)return bad('pw','Describe the item, or choose None 请填写名称，或选「没有」')}}
+    e.priorWorks=prior;if(DB)return DBX.sign(e,nm.value.trim(),img,mode,prior);
     e.status='signed';e.signedAt=nowStr();e.signName=nm.value.trim();e.sigImg=img;e.sigMode=mode;e.signUA=navigator.userAgent.slice(0,120);log(e,'员工已签署（'+(mode==='type'?'键入签名':'手写签名')+'），待公司会签','员工');save();toast('Signed 已签署');render()}}
 
 /* ======================= 数据库（Supabase · 加拿大） ======================= */
@@ -586,7 +603,7 @@ const DBX=(()=>{if(!DB)return {};
   const KIND={created:'HR 建立员工合同信息',updated:'HR 修改了合同信息',sent:'已发送签署，员工可用法定姓名 + 手机验证码登录',login:'员工通过手机验证码登录',signed:'员工已签署，待公司会签',countersigned:'公司会签',void:'合同已作废',reissued:'复制重新发起',note:''};
   function fromRow(r,evs){const m=r.custom_meta||{};return {id:r.id,code:r.emp_code,first:r.first_name,last:r.last_name,phone:fmtPhone(String(r.phone).slice(1)),email:r.email||'',hub:r.hub,prov:r.prov,role:r.role,jobTitle:r.job_title||'',startDate:r.start_date||'',priorService:r.prior_service||'',empStatus:r.emp_status||'',hourlyRate:r.hourly_rate??'',annualSalary:r.annual_salary??'',drvPos:r.drv_pos||'',vehicle:r.vehicle||'',tplMode:r.tpl_mode,
     custom:r.custom_path?{path:r.custom_path,name:r.custom_name||m.name||'custom.docx',size:m.size||0,at:m.at||'',tokens:m.tokens||0,hasSig:!!m.hasSig}:null,
-    status:r.status,created:ts(r.created_at),sentAt:ts(r.sent_at),signedAt:ts(r.signed_at),signName:r.sign_name,sigImg:r.sig_img,sigMode:r.sig_mode,csAt:ts(r.cs_at),csName:r.cs_name,csTitle:r.cs_title,csImg:r.cs_img,
+    status:r.status,created:ts(r.created_at),sentAt:ts(r.sent_at),signedAt:ts(r.signed_at),signName:r.sign_name,sigImg:r.sig_img,priorWorks:r.prior_works,sigMode:r.sig_mode,csAt:ts(r.cs_at),csName:r.cs_name,csTitle:r.cs_title,csImg:r.cs_img,
     log:(evs||[]).map(x=>({t:ts(x.at),who:x.actor==='employee'?'员工':x.actor,m:(KIND[x.kind]||x.kind)+(x.detail&&x.kind!=='created'?(x.kind==='note'?x.detail:' · '+({type:'键入签名',draw:'手写签名'}[x.detail]||x.detail)):'')}))}}
   function toRow(e){const n=v=>v===''||v==null?null:+v;return {first_name:e.first.trim(),last_name:e.last.trim(),phone:phoneDb(e.phone),email:e.email||null,hub:e.hub,prov:HUB_PROV[e.hub],role:e.role,job_title:e.jobTitle||null,start_date:e.startDate||null,prior_service:e.priorService||null,emp_status:e.empStatus||null,
     hourly_rate:e.role==='Back_Office_Salaried'?null:n(e.hourlyRate),annual_salary:e.role==='Back_Office_Salaried'?n(e.annualSalary):null,drv_pos:e.role==='Driver_Hourly'?(e.drvPos||null):null,vehicle:e.role==='Driver_Hourly'?(e.vehicle||null):null,tpl_mode:e.tplMode,tpl_version:e.tplMode==='default'?TPL_V:null}}
@@ -654,7 +671,7 @@ const DBX=(()=>{if(!DB)return {};
     async verify(phone,code){const {data,error}=await emp.auth.verifyOtp({phone:'+'+phoneDb(phone),token:code,type:'sms'});if(error||!data.session)return false;
       const r=await emp.from('contracts').select('*').in('status',['sent','signed','countersigned']).order('created_at',{ascending:false}).limit(1);if(!r.data||!r.data[0]){await emp.auth.signOut();return false}
       await loadSigners(emp);S.emps=[fromRow(r.data[0],[])];S.session=r.data[0].id;emp.rpc('log_view',{p_id:S.session});return true},
-    async sign(e,name,img,mode){const b=document.getElementById('s_go');b.disabled=true;const r=await emp.rpc('sign_contract',{p_id:e.id,p_sign_name:name,p_sig:img,p_mode:mode,p_ua:navigator.userAgent});b.disabled=false;
+    async sign(e,name,img,mode,prior){const b=document.getElementById('s_go');b.disabled=true;const r=await emp.rpc('sign_contract',{p_id:e.id,p_sign_name:name,p_sig:img,p_mode:mode,p_ua:navigator.userAgent,p_prior:prior});b.disabled=false;
       if(r.error)return toast('Could not sign 签署失败：'+r.error.message);toast('Signed 已签署');await startEmp()},
     async empLogout(){await emp.auth.signOut();S.emps=[]}
   }})();
