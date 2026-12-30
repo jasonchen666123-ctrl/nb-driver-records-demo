@@ -616,7 +616,7 @@ const DBX=(()=>{if(!DB)return {};
       if(data&&data[0]){await loadSigners(emp);S.emps=[fromRow(data[0],[])];S.session=data[0].id}else{S.emps=[];S.session=null}}else{S.emps=[];S.session=null}
     S.tab='portal';render()}
   return {
-    boot(){save=function(){try{localStorage.setItem(KEY+'_ui',JSON.stringify({tab:S.tab,view:S.view,f:S.f,q:S.q}))}catch(e){}};
+    boot(){document.querySelectorAll('.demo-tag').forEach(x=>x.style.display='none');save=function(){try{localStorage.setItem(KEY+'_ui',JSON.stringify({tab:S.tab,view:S.view,f:S.f,q:S.q}))}catch(e){}};
       let ui={};try{ui=JSON.parse(localStorage.getItem(KEY+'_ui'))||{}}catch(e){}
       S={emps:[],signers:{},defSigner:{name:'',title:'',sig:null},tab:ui.tab&&ui.tab!=='portal'?ui.tab:'list',view:ui.view||null,f:ui.f||'all',q:ui.q||'',session:null};
       // HR 后台点「员工签署入口」→ 新窗口打开员工页面
