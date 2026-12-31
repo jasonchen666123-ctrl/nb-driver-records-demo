@@ -217,6 +217,10 @@ table.cs-t tr.cl:hover td{background:rgba(114,192,108,.06)}
 .cs-pv.full{position:fixed;inset:0;z-index:300;max-height:none;border-radius:0}
 .cs-pv .docx-wrapper{background:transparent!important;padding:0!important}
 .cs-pv .docx-wrapper>section.docx{margin:0 auto 12px!important;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.cs-pv .docx-wrapper,.cs-pv .docx-wrapper *{color-scheme:light}
+.cs-pv .docx-wrapper table{background:transparent!important;box-shadow:none!important}
+.cs-pv .docx-wrapper td,.cs-pv .docx-wrapper th{background-color:transparent;border:none;color:inherit;padding:revert-layer}
+.cs-pv .docx-wrapper tr:hover td{background-color:transparent}
 .cs-pv .docx-wrapper header{position:static!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;display:block!important}
 .cs-fsx{position:fixed;top:14px;right:18px;z-index:301;display:none}
 .cs-pv.full~.cs-fsx{display:inline-flex}
@@ -247,6 +251,8 @@ body.emp-mode #nav{display:none}
 .dtop .dside .card:first-child{margin-top:0}
 @media(max-width:900px){.dtop{grid-template-columns:1fr}}
 .dpv .cs-pv{height:78vh;max-height:none;overflow-y:auto;padding:16px;scrollbar-width:auto;scrollbar-color:#8a96ab #dfe4ec}
+.cs-pv.full{height:auto!important;inset:0!important;padding:24px!important}
+.cs-fsx{background:#1b2a4a!important;color:#fff!important;border-color:#1b2a4a!important;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .cs-pv::-webkit-scrollbar{width:12px}.cs-pv::-webkit-scrollbar-track{background:#dfe4ec;border-radius:8px}.cs-pv::-webkit-scrollbar-thumb{background:#8a96ab;border-radius:8px;border:3px solid #dfe4ec}.cs-pv::-webkit-scrollbar-thumb:hover{background:#5f6b80}
 .dpv .cs-pv .docx-wrapper>section.docx{margin:0 auto 18px!important}
 .sigline-pv{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
