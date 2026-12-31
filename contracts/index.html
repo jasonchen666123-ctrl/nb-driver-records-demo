@@ -347,12 +347,12 @@ function sigPage(){const P=(t,b)=>`<w:p><w:pPr><w:spacing w:after="160"/></w:pPr
 async function buildDocx(e){await needZip();await loadIdx();
   let buf;if(e.tplMode==='custom'&&e.custom)buf=e.custom.b64?b64ToBuf(e.custom.b64):await DBX.download(e.custom.path);else{const t=tplOf(e);if(!t)throw new Error('no template');buf=await (await fetch(BASE+t.docx+'?v='+TPL_V)).arrayBuffer()}
   const z=await JSZip.loadAsync(buf);const custom=e.tplMode==='custom';
-  const cs=e.status==='countersigned';const sigs={};if(e.sigImg&&['signed','countersigned'].includes(e.status))sigs.emp_sig=e.sigImg;if(cs&&e.csImg)sigs.cs_sig=e.csImg;
+  const sg=signerFor(e);const cs=['sent','signed','countersigned'].includes(e.status);const cl=(e.status==='sent'&&!DB)||!e.csName;const csN=cl?sg.name:e.csName,csT=cl?sg.title:e.csTitle,csI=cl?sg.sig:e.csImg,csD=(cl?e.sentAt:e.csAt)||'';const sigs={};if(e.sigImg&&['signed','countersigned'].includes(e.status))sigs.emp_sig=e.sigImg;if(cs&&csI)sigs.cs_sig=csI;
   const relP='word/_rels/document.xml.rels';let rels=await z.file(relP).async('string');let relAdd='',n=0;const rid={};
   for(const [k,img] of Object.entries(sigs)){n++;const [w,h]=await imgSize(img);const cy=Math.round(0.42*914400),cx=Math.round(cy*w/h);rid[k]=['rIdNbSig'+n,cx,cy];z.file('word/media/nbsig'+n+'.png',img.split(',')[1],{base64:true});relAdd+=`<Relationship Id="rIdNbSig${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/nbsig${n}.png"/>`}
   if(relAdd)z.file(relP,rels.replace('</Relationships>',relAdd+'</Relationships>'));
   if(n){const ct=await z.file('[Content_Types].xml').async('string');if(!/Extension="png"/i.test(ct))z.file('[Content_Types].xml',ct.replace('<Types ','<Types ').replace(/(<Types[^>]*>)/,'$1<Default Extension="png" ContentType="image/png"/>'))}
-  const V=vals(e);const sg=signerFor(e);const B='☒',O='☐';let did=9000;
+  const V=vals(e);const B='☒',O='☐';let did=9000;
   for(const name of Object.keys(z.files).filter(x=>/^word\/(document|header\d*|footer\d*)\.xml$/.test(x))){let x=await z.file(name).async('string');
     if(custom)x=mergeTokens(x);
     if(custom&&name==='word/document.xml'&&!x.includes('{{emp_sig}}')){const i=x.lastIndexOf('<w:sectPr');x=i>0?x.slice(0,i)+sigPage()+x.slice(i):x.replace('</w:body>',sigPage()+'</w:body>')}
@@ -360,12 +360,12 @@ async function buildDocx(e){await needZip();await loadIdx();
     if(name==='word/document.xml'&&!/xmlns:r=/.test(x))x=x.replace('<w:document ','<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
     x=x.replace(/<w:r(?:\s[^>]*)?>((?:(?!<\/w:r>).)*?)<w:t(?:\s[^>]*)?>([^<]*)\{\{(emp_sig|cs_sig)\}\}([^<]*)<\/w:t><\/w:r>/g,(m,pre,a,k,b)=>{const rpr=(pre.match(/<w:rPr>.*?<\/w:rPr>/)||[''])[0];const t=s=>s?`<w:r>${rpr}<w:t xml:space="preserve">${s}</w:t></w:r>`:'';
       let mid;if(rid[k]&&name==='word/document.xml'){did++;mid=`<w:r>${drawing(rid[k][0],did,rid[k][1],rid[k][2])}</w:r>`}
-      else if(k==='emp_sig'&&sigs.emp_sig)mid=t('/s/ '+xesc(e.signName));else if(k==='cs_sig'&&cs)mid=t('/s/ '+xesc(e.csName));else mid=t('______________________________');return t(a)+mid+t(b)});
+      else if(k==='emp_sig'&&sigs.emp_sig)mid=t('/s/ '+xesc(e.signName));else if(k==='cs_sig'&&cs)mid=t('/s/ '+xesc(csN));else mid=t('______________________________');return t(a)+mid+t(b)});
     x=x.replace(/\{\{chk_(\w+)\}\}/g,(m,k)=>{let on=false;if(k==='pos_van')on=e.drvPos==='van';else if(k==='pos_truck')on=e.drvPos==='truck';else if(k==='ft')on=e.empStatus==='ft';else if(k==='pt')on=e.empStatus==='pt';else if(k==='veh_company')on=e.vehicle==='company';else if(k==='veh_personal')on=e.vehicle==='personal';else if(k.startsWith('site_'))on=e.hub===k.slice(5);return on?B:O});
     if(e.priorWorks&&['signed','countersigned'].includes(e.status)){const pw=e.priorWorks;
       if(pw.none)x=x.replace(/☐(\s*(?:<[^>]+>)*\s*(?:None|Aucun))/g,'☒$1');
       else{const fill=(lab,val)=>{const i=x.indexOf(lab);if(i<0||!val)return;const j=x.indexOf('________________________________________',i);if(j<0||j-i>6000)return;x=x.slice(0,j)+xesc(val)+x.slice(j+40)};fill('Title or description',pw.title);fill('Date created',pw.date);fill('Number or reference',pw.ref)}}
-    const R={...V,sign_date:sigs.emp_sig&&e.signedAt?e.signedAt.slice(0,10):'',signer_name:cs?e.csName:sg.name,signer_title:cs?e.csTitle:sg.title,cs_date:cs?e.csAt.slice(0,10):''};
+    const R={...V,sign_date:sigs.emp_sig&&e.signedAt?e.signedAt.slice(0,10):'',signer_name:csN,signer_title:csT,cs_date:cs?String(csD).slice(0,10):''};
     x=x.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?xesc(R[k]):m);z.file(name,x)}
   return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 async function renderDoc(e,el){el.innerHTML='<p class="muted" style="padding:30px;text-align:center">合同加载中… Loading contract…</p>';
@@ -484,7 +484,7 @@ async function renderDetail(id){const e=emp(id);if(!e)return go('list');await lo
    <div class="row">${actBtns(e)}${e.status!=='countersigned'?`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button><button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`:''}${e.status==='void'?`<button class="btn sm primary" onclick="reissue('${e.id}')">复制重新发起</button>`:''}</div></div>
   <div class="dtop">
    <div class="card"><h2>员工信息</h2><div class="kvs">${rows.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
-   <div class="dside">${e.status==='signed'||e.status==='countersigned'?`<div class="card"><h2>签名</h2><div class="sigline-pv"><div><span class="muted" style="font-size:12px">员工 · ${esc(e.signedAt)}</span><br><img src="${e.sigImg}" alt=""></div>${e.status==='countersigned'?`<div><span class="muted" style="font-size:12px">公司 · ${esc(e.csName)} · ${esc(e.csAt)}</span><br>${e.csImg?`<img src="${e.csImg}" alt="">`:'<b>/s/ '+esc(e.csName)+'</b>'}</div>`:''}</div></div>`:''}
+   <div class="dside">${['sent','signed','countersigned'].includes(e.status)?(()=>{const g=(e.status==='sent'&&!DB)||!e.csName?signerFor(e):{name:e.csName,sig:e.csImg};return `<div class="card"><h2>签名</h2><div class="sigline-pv">${e.sigImg&&e.status!=='sent'?`<div><span class="muted" style="font-size:12px">员工 · ${esc(e.signedAt)}</span><br><img src="${e.sigImg}" alt=""></div>`:`<div><span class="muted" style="font-size:12px">员工 · 待签署</span></div>`}<div><span class="muted" style="font-size:12px">公司 · ${esc(g.name)}${e.csAt?' · '+esc(e.csAt):''}</span><br>${g.sig?`<img src="${g.sig}" alt="">`:'<b>/s/ '+esc(g.name)+'</b>'}</div></div></div>`})():''}
    <div class="card"><h2>记录</h2><ul class="logl">${(e.log||[]).map(l=>`<li><i>${esc(l.t)}</i><span>${esc(l.m)} <span class="muted">· ${esc(l.who)}</span></span></li>`).join('')}</ul></div></div></div>
   <div class="card dpv"><h2>合同预览</h2>${pvHTML('d_pv')}</div>`;
   renderDoc(e,document.getElementById('d_pv'))}
@@ -492,7 +492,7 @@ async function renderDetail(id){const e=emp(id);if(!e)return go('list');await lo
 /* ======================= 发送 / 会签 / 作废 ======================= */
 function modal(html,wide){const o=document.createElement('div');o.className='ov'+(wide?' wide':'');o.innerHTML=`<div class="card">${html}</div>`;o.onclick=ev=>{if(ev.target===o)o.remove()};document.body.appendChild(o);return o}
 function sendFlow(id){const e=emp(id);const m=needFields(e);if(m.length){toast('请先填写：'+m.join('、'));return go('edit',id)}doSend(id)}
-function doSend(id){if(DB)return DBX.send(id);const e=emp(id);e.status='sent';e.sentAt=nowStr();log(e,'已发送签署，员工可用法定姓名 + 手机验证码登录');save();go('detail',id);loginInfo(id,true)}
+function doSend(id){if(DB)return DBX.send(id);const e=emp(id);{const sg=signerFor(e);e.csName=sg.name;e.csTitle=sg.title;e.csImg=sg.sig||null}e.status='sent';e.sentAt=nowStr();e.csAt=e.sentAt;log(e,'已发送签署，员工可用法定姓名 + 手机验证码登录');save();go('detail',id);loginInfo(id,true)}
 function portalURL(){return location.href.split(/[?#]/)[0]+'?sign'}
 function loginInfo(id,fresh){const e=emp(id);const msg=`Hi ${e.first}, your Neighbour Express employment agreement is ready to sign.\nOpen: ${portalURL()}\nLog in with your legal name (${fullName(e)}) and this phone number. We will text you a code.\n\n您好，您的 Neighbour Express 雇佣合同已可签署。打开上面的链接，用法定姓名和本手机号登录，系统会发验证码。`;
   const o=modal(`<h2>${fresh?'✓ 已发送签署':'员工登录方式'}</h2><p class="sub">员工打开签署入口，输入<b>法定姓名 ${esc(fullName(e))}</b> + <b>手机号 ${esc(fmtPhone(e.phone))}</b>，收到短信验证码后登录签名。</p>
@@ -601,7 +601,7 @@ function renderSign(e){const done=e.status!=='sent';const t=tplOf(e)||{};
     if(!img)return bad('sa','Signature is empty 签名为空');if(!document.getElementById('s_ag').checked)return bad('sa','Please tick to agree 请勾选同意');
     let prior=null;if(hasPrior(e)){const v=document.querySelector('input[name=pw]:checked').value;if(v==='none')prior={none:true};else{prior={none:false,title:document.getElementById('pw_t').value.trim(),date:document.getElementById('pw_d').value.trim(),ref:document.getElementById('pw_n').value.trim()};if(!prior.title)return bad('pw','Describe the item, or choose None 请填写名称，或选「没有」')}}
     e.priorWorks=prior;if(DB)return DBX.sign(e,nm.value.trim(),img,mode,prior);
-    e.status='signed';e.signedAt=nowStr();e.signName=nm.value.trim();e.sigImg=img;e.sigMode=mode;e.signUA=navigator.userAgent.slice(0,120);log(e,'员工已签署（'+(mode==='type'?'键入签名':'手写签名')+'），待公司会签','员工');save();toast('Signed 已签署');render()}}
+    e.status='countersigned';e.signedAt=nowStr();e.signName=nm.value.trim();e.sigImg=img;e.sigMode=mode;e.signUA=navigator.userAgent.slice(0,120);log(e,'员工已签署（'+(mode==='type'?'键入签名':'手写签名')+'），合同完成','员工');save();toast('Signed 已签署');render()}}
 
 /* ======================= 数据库（Supabase · 加拿大） ======================= */
 const SB_URL='https://onbflgwdeevfsmnahmkf.supabase.co';
@@ -616,7 +616,7 @@ const DBX=(()=>{if(!DB)return {};
   let ME=null;
   const ts=v=>{if(!v)return null;const d=new Date(v);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T',' ')};
   const phoneDb=p=>{let d=digits(p);if(d.length===10)d='1'+d;return d};
-  const KIND={created:'HR 建立员工合同信息',updated:'HR 修改了合同信息',sent:'已发送签署，员工可用法定姓名 + 手机验证码登录',login:'员工通过手机验证码登录',signed:'员工已签署，待公司会签',countersigned:'公司会签',void:'合同已作废',reissued:'复制重新发起',note:''};
+  const KIND={created:'HR 建立员工合同信息',updated:'HR 修改了合同信息',sent:'已发送签署，员工可用法定姓名 + 手机验证码登录',login:'员工通过手机验证码登录',signed:'员工已签署，合同完成',countersigned:'公司会签',void:'合同已作废',reissued:'复制重新发起',note:''};
   function fromRow(r,evs){const m=r.custom_meta||{};return {id:r.id,code:r.emp_code,first:r.first_name,last:r.last_name,phone:fmtPhone(String(r.phone).slice(1)),email:r.email||'',hub:r.hub,prov:r.prov,role:r.role,jobTitle:r.job_title||'',startDate:r.start_date||'',priorService:r.prior_service||'',empStatus:r.emp_status||'',hourlyRate:r.hourly_rate??'',annualSalary:r.annual_salary??'',drvPos:r.drv_pos||'',vehicle:r.vehicle||'',tplMode:r.tpl_mode,
     custom:r.custom_path?{path:r.custom_path,name:r.custom_name||m.name||'custom.docx',size:m.size||0,at:m.at||'',tokens:m.tokens||0,hasSig:!!m.hasSig}:null,
     status:r.status,created:ts(r.created_at),sentAt:ts(r.sent_at),signedAt:ts(r.signed_at),signName:r.sign_name,sigImg:r.sig_img,priorWorks:r.prior_works,sigMode:r.sig_mode,csAt:ts(r.cs_at),csName:r.cs_name,csTitle:r.cs_title,csImg:r.cs_img,
