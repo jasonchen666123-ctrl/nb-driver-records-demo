@@ -243,6 +243,11 @@ table.cs-t tr.cl:hover td{background:rgba(114,192,108,.06)}
 .donebox{text-align:center;padding:26px 10px}
 .donebox .ck{width:64px;height:64px;border-radius:50%;background:rgba(114,192,108,.18);color:var(--green);display:grid;place-items:center;margin:0 auto 12px;font-size:34px}
 body.emp-mode #nav{display:none}
+.dtop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.dtop .dside .card:first-child{margin-top:0}
+@media(max-width:900px){.dtop{grid-template-columns:1fr}}
+.dpv .cs-pv{max-height:none;padding:16px}
+.dpv .cs-pv .docx-wrapper>section.docx{margin:0 auto 18px!important}
 .sigline-pv{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .sigline-pv img{height:46px;background:#fff;border-radius:6px;padding:4px 8px;border:1px solid var(--line)}
 </style>
@@ -398,6 +403,8 @@ function actBtns(e){const b=[];
   if(e.status==='sent')b.push(`<button class="btn sm" onclick="loginInfo('${e.id}')">登录方式</button>`,`<button class="btn sm" onclick="go('edit','${e.id}')">修改</button>`);
   if(e.status==='signed')b.push(`<button class="btn sm primary" onclick="csFlow('${e.id}')">核对并会签</button>`);
   if(e.status==='countersigned')b.push(`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button>`,`<button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`);
+  if(e.status==='draft'||e.status==='void')b.push(`<button class="btn sm" style="color:#e5484d" onclick="delFlow('${e.id}')">删除</button>`);
+  else b.push(`<button class="btn sm" onclick="voidFlow('${e.id}')">作废</button>`);
   return b.join('')}
 
 /* ======================= HR：新建 / 编辑 ======================= */
@@ -467,13 +474,12 @@ async function renderDetail(id){const e=emp(id);if(!e)return go('list');await lo
   const rows=[['法定姓名',fullName(e)],['手机号',fmtPhone(e.phone)],['邮箱',e.email||'—'],['工作站点',e.hub+' · '+HUBS[e.hub]],['岗位',ROLES[e.role]],['职位名称',e.jobTitle||'—'],['入职日期',e.startDate||'—'],['全职/兼职',e.empStatus==='ft'?'全职':e.empStatus==='pt'?'兼职':'—'],[e.role==='Back_Office_Salaried'?'年薪':'时薪',e.role==='Back_Office_Salaried'?(e.annualSalary?'$'+money(e.annualSalary):'—'):(e.hourlyRate?'$'+money(e.hourlyRate)+'/h':'—')],['合同',e.tplMode==='custom'?'定制：'+(e.custom?e.custom.name:'—'):(t?t.title+' · V'+TPL_V:'—')],['公司签署人',sg.name+' · '+sg.title]];
   if(e.role==='Driver_Hourly')rows.splice(8,0,['司机岗位',e.drvPos==='van'?'取派司机':e.drvPos==='truck'?'卡车司机':'—'],['车辆',e.vehicle==='company'?'公司车辆':e.vehicle==='personal'?'个人车辆':'—']);
   app.innerHTML=`<div class="cs-top"><div><button class="btn sm" onclick="go('list')">← 员工合同</button><h1 style="margin-top:10px">${esc(fullName(e))} <span class="mono muted" style="font-size:15px">${e.code||e.id}</span></h1><p>${pill(e)} ${e.tplMode==='custom'?'<span class="pill warn">定制合同</span>':'<span class="pill gray">默认模板</span>'}</p></div>
-   <div class="row">${actBtns(e)}${e.status!=='countersigned'?`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button><button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`:''}${e.status!=='void'&&e.status!=='countersigned'?`<button class="btn sm" onclick="voidFlow('${e.id}')">作废</button>`:''}${e.status==='void'?`<button class="btn sm primary" onclick="reissue('${e.id}')">复制重新发起</button>`:''}</div></div>
-  <div class="split" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px" id="dsplit">
-   <div class="card"><h2>合同预览</h2>${pvHTML('d_pv')}</div>
-   <div><div class="card"><h2>员工信息</h2><div class="kvs">${rows.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
-   ${e.status==='signed'||e.status==='countersigned'?`<div class="card"><h2>签名</h2><div class="sigline-pv"><div><span class="muted" style="font-size:12px">员工 · ${esc(e.signedAt)}</span><br><img src="${e.sigImg}" alt=""></div>${e.status==='countersigned'?`<div><span class="muted" style="font-size:12px">公司 · ${esc(e.csName)} · ${esc(e.csAt)}</span><br>${e.csImg?`<img src="${e.csImg}" alt="">`:'<b>/s/ '+esc(e.csName)+'</b>'}</div>`:''}</div></div>`:''}
-   <div class="card"><h2>记录</h2><ul class="logl">${(e.log||[]).map(l=>`<li><i>${esc(l.t)}</i><span>${esc(l.m)} <span class="muted">· ${esc(l.who)}</span></span></li>`).join('')}</ul></div></div></div>`;
-  if(innerWidth<900)document.getElementById('dsplit').style.gridTemplateColumns='1fr';
+   <div class="row">${actBtns(e)}${e.status!=='countersigned'?`<button class="btn sm" onclick="downloadPdf(emp('${e.id}'),this)">下载 PDF</button><button class="btn sm" onclick="downloadDocx(emp('${e.id}'))">下载 Word</button>`:''}${e.status==='void'?`<button class="btn sm primary" onclick="reissue('${e.id}')">复制重新发起</button>`:''}</div></div>
+  <div class="dtop">
+   <div class="card"><h2>员工信息</h2><div class="kvs">${rows.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
+   <div class="dside">${e.status==='signed'||e.status==='countersigned'?`<div class="card"><h2>签名</h2><div class="sigline-pv"><div><span class="muted" style="font-size:12px">员工 · ${esc(e.signedAt)}</span><br><img src="${e.sigImg}" alt=""></div>${e.status==='countersigned'?`<div><span class="muted" style="font-size:12px">公司 · ${esc(e.csName)} · ${esc(e.csAt)}</span><br>${e.csImg?`<img src="${e.csImg}" alt="">`:'<b>/s/ '+esc(e.csName)+'</b>'}</div>`:''}</div></div>`:''}
+   <div class="card"><h2>记录</h2><ul class="logl">${(e.log||[]).map(l=>`<li><i>${esc(l.t)}</i><span>${esc(l.m)} <span class="muted">· ${esc(l.who)}</span></span></li>`).join('')}</ul></div></div></div>
+  <div class="card dpv"><h2>合同预览</h2>${pvHTML('d_pv')}</div>`;
   renderDoc(e,document.getElementById('d_pv'))}
 
 /* ======================= 发送 / 会签 / 作废 ======================= */
@@ -496,6 +502,9 @@ async function csFlow(id){const e=emp(id);const sg=signerFor(e);
   o.querySelector('#cs_y').onclick=()=>{if(DB)return DBX.countersign(e.id,o);e.status='countersigned';e.csAt=nowStr();e.csName=sg.name;e.csTitle=sg.title;e.csImg=sg.sig||null;log(e,'公司会签：'+sg.name);save();o.remove();toast('已会签，合同完成');render()}}
 function voidFlow(id){const e=emp(id);const o=modal(`<h2>作废合同？</h2><p class="sub">${esc(fullName(e))} 将不能再登录签署这份合同。记录会保留。</p><div class="row" style="justify-content:flex-end"><button class="btn" id="v_n">取消</button><button class="btn primary" id="v_y">作废</button></div>`);
   o.querySelector('#v_n').onclick=()=>o.remove();o.querySelector('#v_y').onclick=()=>{if(DB)return DBX.voidIt(e.id,o);e.status='void';log(e,'合同已作废');save();o.remove();render()}}
+function delFlow(id){const e=emp(id);if(!e||!['draft','void'].includes(e.status))return toast('只能删除草稿或已作废的合同，请先作废');
+  const o=modal(`<h2>永久删除 ${esc(e.code||e.id)}？</h2><p class="sub">${esc(fullName(e))} 的这份合同和所有记录都会被删除，<b>不能恢复</b>。</p><div class="row" style="justify-content:flex-end"><button class="btn" id="d_n">取消</button><button class="btn primary" id="d_y" style="background:#e5484d;border-color:#e5484d">永久删除</button></div>`);
+  o.querySelector('#d_n').onclick=()=>o.remove();o.querySelector('#d_y').onclick=async()=>{if(DB)return DBX.del(id,o);S.emps=S.emps.filter(x=>x.id!==id);save();o.remove();toast('已删除');go('list')}}
 function reissue(id){if(DB)return DBX.reissue(id);const e=emp(id);const n={...JSON.parse(JSON.stringify(e)),id:nextId(),status:'draft',created:nowStr(),log:[],sentAt:null,signedAt:null,sigImg:null,signName:null,csAt:null,csName:null,csTitle:null,csImg:null};log(n,'由 '+e.id+' 复制重新发起');S.emps.unshift(n);save();go('edit',n.id)}
 
 /* ======================= HR：签署人 ======================= */
@@ -663,6 +672,8 @@ const DBX=(()=>{if(!DB)return {};
         toast('已保存');await refresh(['detail',id])}catch(err){fail(err)}},
     async send(id){const r=await hr.from('contracts').update({status:'sent',sent_at:new Date().toISOString()}).eq('id',id).eq('status','draft');if(r.error)return fail(r.error);await event(id,'sent');await refresh(['detail',id]);loginInfo(id,true)},
     async countersign(id,o){const r=await hr.rpc('countersign_contract',{p_id:id});if(r.error)return fail(r.error,'会签失败');o.remove();toast('已会签，合同完成');await refresh()},
+    async del(id,o){const e=emp(id);if(e&&e.custom&&e.custom.path&&!S.emps.some(x=>x.id!==id&&x.custom&&x.custom.path===e.custom.path))await hr.storage.from('contract-files').remove([e.custom.path]);
+      const r=await hr.from('contracts').delete().eq('id',id).in('status',['draft','void']);if(r.error)return fail(r.error,'删除失败');o.remove();toast('已删除');await refresh(['list'])},
     async voidIt(id,o){const r=await hr.from('contracts').update({status:'void'}).eq('id',id);if(r.error)return fail(r.error);await event(id,'void');o.remove();await refresh()},
     async reissue(id){const e=emp(id);const row={...toRow(e),id:crypto.randomUUID(),created_by:ME.id,status:'draft'};if(e.custom){row.custom_path=e.custom.path;row.custom_name=e.custom.name;row.custom_meta={name:e.custom.name,size:e.custom.size,at:e.custom.at,tokens:e.custom.tokens,hasSig:e.custom.hasSig}}
       const r=await hr.from('contracts').insert(row);if(r.error)return fail(r.error);await event(row.id,'reissued','由 '+(e.code||'')+' 复制');await refresh(['edit',row.id])},
